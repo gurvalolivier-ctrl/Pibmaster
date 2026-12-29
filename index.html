@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pupitre cornemuse – Bagad de Nantes</title>
+<style>
+:root{color-scheme:light;--fond:#f3f5f4;--carte:#fff;--encre:#17211f;--doux:#5a6864;--trait:#d5dcd9;--accent:#14533f;--accent2:#e3eee9;
+--note:#b3261e;--rythme:#a35200;--orn:#5b3fa8;--ok:#1d7a4c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--accent);color:#fff}
+header>div,main{max-width:1080px;margin:auto;padding:14px 18px}
+header>div{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+header h1{font-size:1.15rem;margin:0;flex:1 1 230px;line-height:1.25}
+header h1 small{display:block;font-weight:400;opacity:.85;font-size:.85rem}
+h2{font-size:1.45rem;margin:.3em 0;line-height:1.25}h3{font-size:1.08rem;margin:0 0 10px}
+p{margin:.4em 0;max-width:70ch}.doux{color:var(--doux);font-size:.93rem}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:18px;margin:14px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.bouton{background:#fff;border:1px solid #aab7b2;border-radius:6px;padding:8px 14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:7px}
+button:hover,.bouton:hover{background:var(--accent2)}
+button.p{background:var(--accent);border-color:var(--accent);color:#fff}button.p:hover{background:#0e3f30}
+button.rec{background:var(--note);border-color:var(--note);color:#fff;font-weight:600}button.rec:hover{background:#8f1d17}
+button.danger{color:var(--note)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+input[type=text],select,textarea{border:1px solid #aab7b2;border-radius:6px;padding:8px 10px;background:#fff;min-height:42px;max-width:100%}
+label.champ{display:block;margin:10px 0}label.champ>span{display:block;font-weight:600;font-size:.93rem;margin-bottom:3px}
+label.champ input[type=text],label.champ textarea{width:100%;max-width:460px}
+input[type=range]{accent-color:var(--accent);width:240px;max-width:100%}
+.ligne{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.role{display:flex;border:1px solid #ffffff80;border-radius:6px;overflow:hidden}
+.role button{border:0;border-radius:0;background:transparent;color:#fff}.role button[aria-pressed=true]{background:#fff;color:var(--accent);font-weight:600}
+header .bouton,header .reg{background:transparent;color:#fff;border-color:#ffffff80}header .reg:hover{background:#ffffff22}
+.airs{list-style:none;padding:0;margin:0}.airs li{border-top:1px solid var(--trait)}.airs li:first-child{border:0}
+.airs button{width:100%;border:0;border-radius:0;justify-content:space-between;text-align:left;padding:13px 6px;background:none}
+.airs button:hover{background:var(--accent2)}.airs b{font-size:1.05rem}
+.stock{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.portee{position:relative;overflow:hidden}.portee svg{display:block;width:100%;touch-action:manipulation}
+.portee g.n{cursor:pointer}@media(hover:hover){.portee g.n:hover rect.z{fill:#14533f14}}.portee g.joue rect.z{fill:#e0a10040}.barre{position:sticky;top:0;background:var(--carte);z-index:2;padding:8px 0}
+.portee g.sel rect.z{fill:#14533f24}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 22px;margin:6px 0 14px}
+.scores div{border-left:4px solid var(--c);padding:2px 0 2px 12px}.scores b{font-size:1.7rem;display:block;line-height:1.2;font-variant-numeric:tabular-nums}
+.erreurs{list-style:none;margin:10px 0 0;padding:0}
+.erreurs li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:10px 6px;border-top:1px solid var(--trait)}
+.erreurs li.sel{background:var(--accent2)}
+.tag{display:inline-block;min-width:26px;text-align:center;color:#fff;border-radius:4px;font-weight:700;font-size:.85rem;padding:2px 6px}
+.t-note{background:var(--note)}.t-rythme{background:var(--rythme)}.t-orn{background:var(--orn)}
+.filtre{padding:4px 11px;min-height:36px}.filtre[aria-pressed=true]{background:var(--encre);color:#fff;border-color:var(--encre)}
+.vu{height:14px;background:#e4e9e7;border-radius:3px;overflow:hidden;flex:1 1 160px;max-width:340px}.vu i{display:block;height:100%;width:0;background:var(--ok)}
+.direct{font-size:1.6rem;font-weight:700;min-width:5.5em}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 8px 8px 0;border-top:1px solid var(--trait);font-variant-numeric:tabular-nums}th{border:0;font-size:.88rem;color:var(--doux)}
+.defil{overflow-x:auto}
+#msg{position:fixed;width:max-content;left:50%;bottom:20px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:11px 18px;border-radius:6px;max-width:92vw;display:none;z-index:9}
+dialog{border:1px solid var(--trait);border-radius:8px;padding:22px;max-width:560px;width:94vw;color:inherit}dialog::backdrop{background:#0007}
+.avert{background:#fff4dc;border:1px solid #e3c274;border-radius:6px;padding:10px 14px}
+.rouleau{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}.portee .rouleau svg{width:auto;max-width:none;touch-action:pan-x pan-y}
+.barre.libre{position:static}.barre label,.options label{display:inline-flex;align-items:center;gap:6px;min-height:42px}.barre input,.options input{width:20px;height:20px;accent-color:var(--accent)}
+.propo{border-left:4px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0}.propo details{margin:6px 0}.propo ul{margin:6px 0;padding-left:20px}
+.choix{display:inline-flex;border:1px solid #aab7b2;border-radius:6px;overflow:hidden}.choix button{border:0;border-radius:0;padding:6px 12px;min-height:40px}.choix button[aria-pressed=true]{background:var(--accent);color:#fff}
+@media(min-height:560px){#pM.bandeau{position:sticky;top:0;z-index:2;background:var(--carte);border-bottom:1px solid var(--trait)}#pM.bandeau~.erreurs li{scroll-margin-top:245px}}
+@media(max-width:700px){#pdf{display:none}}
+@media(max-width:560px){.erreurs li{grid-template-columns:auto 1fr}.erreurs .ec{grid-column:2;justify-self:start}.carte{padding:12px 10px;margin:10px 0}main{padding:8px}
+header>div{padding:8px 10px;gap:8px;flex-wrap:nowrap}header h1{flex:1 1 0;font-size:1rem;min-width:0}header h1 small,.gd{display:none}.role button{padding:8px 10px}header .reg{padding:8px 11px}
+.barre{gap:8px}.barre select{padding:8px 6px}.barre button.p{min-width:92px;justify-content:center}
+.scores{grid-template-columns:repeat(3,1fr);gap:8px}.scores div{padding-left:8px;font-size:.88rem;line-height:1.3}.scores b{font-size:1.4rem}
+.filtre{padding:4px 9px}#fil{gap:6px}.rec{flex:1 1 100%;justify-content:center;min-height:52px}
+.prises tr:first-child{display:none}.prises,.prises tbody{display:block}.prises tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding:10px 0;border-top:1px solid var(--trait)}.prises td{border:0;padding:0}.prises td:first-child{grid-column:1/3;font-weight:600}.prises td:nth-child(2){text-align:right}.prises td[data-l]::before{content:attr(data-l) ' ';color:var(--doux);font-size:.88rem}.prises td:last-child{grid-column:1/-1;margin-top:6px}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Pupitre cornemuse<small>Bagad de Nantes, travail au practice</small></h1>
+<div class="role" role="group" aria-label="Rôle"><button data-role="eleve">Élève</button><button data-role="prof">Professeur</button></div>
+<button class="reg" id="btnReg" aria-label="Réglages"><span aria-hidden="true">⚙</span><span class="gd">Réglages</span></button>
+</div></header>
+<main id="app"></main>
+<div id="msg" role="status"></div>
+<dialog id="reglages"></dialog>
+
+<script id="core">
+"use strict";
+/* ===== ANALYSE : fonctions pures, sans interface ===== */
+const SR=22050;
+// Écriture bretonne en Si♭, armure de Mi♭ majeur : 0 La♭ grave … 8 Si♭ aigu ; intervalles en cents par rapport au Si♭ grave
+// (écriture écossaise : Low G … High A)
+// calés entre la théorie et le practice réel du pupitre (« Marche 90 »), dont les notes hautes sont tendues ;
+// chaque enregistrement réajuste ensuite ces valeurs à son propre instrument
+const CENTS=[-205,0,203,378,498,703,910,1050,1225];
+const NOMS={fr:['La♭ grave','Si♭ grave','Do','Ré','Mi♭','Fa','Sol','La♭ aigu','Si♭ aigu'],en:['Low G','Low A','B','C','D','E','F','High G','High A']};
+const COURTS={fr:['La♭','Si♭','Do','Ré','Mi♭','Fa','Sol','La♭’','Si♭’'],en:['LG','LA','B','C','D','E','F','HG','HA']};
+// Armure : 3 bémols (Ré et Sol naturels), 4 (Ré♭) ou 5 (Ré♭ et Sol♭). « joueR » et « joueS » : hauteurs réellement jouées
+let ARMURE=3;
+function reglerGamme(nb,reb=nb>=4,solb=nb>=5,joueR=reb,joueS=solb){ARMURE=nb;CENTS[3]=joueR?290:378;CENTS[6]=joueS?805:910;
+  NOMS.fr[3]=COURTS.fr[3]=reb?'Ré♭':'Ré';NOMS.fr[6]=COURTS.fr[6]=solb?'Sol♭':'Sol';NOMS.en[3]=COURTS.en[3]=reb?'C♮':'C';NOMS.en[6]=COURTS.en[6]=solb?'F♮':'F'}
+const mediane=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+
+/* Étape 1 : hauteur sur fenêtre longue (40 ms), pour trouver l'accord de l'instrument et des exemples sûrs de chaque note.
+   Le passe-haut écarte le bourdon et les graves du métronome. */
+const FEN=882,LAGMIN=20,LAGMAX=124,PAS=88,_ns=new Float32Array(LAGMAX+2);
+function hauteur(x,s){
+  let e0=0;for(let i=0;i<FEN;i++)e0+=x[s+i]*x[s+i];
+  if(e0<1e-7)return{f:0,c:0,r:0};
+  let e1=0;for(let i=0;i<FEN;i++){const v=x[s+LAGMIN-1+i];e1+=v*v}
+  let max=0;
+  for(let l=LAGMIN-1;l<=LAGMAX;l++){
+    let r=0;for(let i=0;i<FEN;i+=1)r+=x[s+i]*x[s+l+i];
+    _ns[l]=2*r/(e0+e1+1e-12);e1+=x[s+l+FEN]*x[s+l+FEN]-x[s+l]*x[s+l];
+  }
+  for(let l=LAGMIN;l<LAGMAX;l++)if(_ns[l]>max&&_ns[l]>=_ns[l-1]&&_ns[l]>=_ns[l+1])max=_ns[l];
+  const r=Math.sqrt(e0/FEN);
+  if(max>0)for(let l=LAGMIN;l<LAGMAX;l++){const b=_ns[l],a=_ns[l-1],c=_ns[l+1];
+    if(b>=.9*max&&b>=a&&b>=c){const d=a-2*b+c,p=d?(a-c)/(2*d):0;return{f:SR/(l+p),c:Math.min(1,b),r}}}
+  return{f:0,c:0,r};
+}
+function passeHaut(x,fc=850){let y=x;
+  for(const Q of[.5412,1.3066]){const w=2*Math.PI*fc/SR,al=Math.sin(w)/(2*Q),cw=Math.cos(w),a0=1+al,b0=(1+cw)/2/a0,b1=-(1+cw)/a0,a1=-2*cw/a0,a2=(1-al)/a0,z=new Float32Array(x.length);
+    let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<y.length;i++){const v=b0*y[i]+b1*x1+b0*x2-a1*y1-a2*y2;x2=x1;x1=y[i];y2=y1;y1=v;z[i]=v}y=z}
+  return y}
+/* Étape 2 : spectre sur fenêtre courte (20 ms, toutes les 4 ms), assez rapide pour voir les gracenotes */
+const NF=512,B0=5,NB=115; // bandes de 215 à 5100 Hz
+const _fft=(()=>{const c=new Float64Array(NF/2),s=new Float64Array(NF/2),rv=new Uint16Array(NF),win=new Float64Array(440);
+  for(let i=0;i<NF/2;i++){c[i]=Math.cos(2*Math.PI*i/NF);s[i]=-Math.sin(2*Math.PI*i/NF)}
+  for(let i=0;i<NF;i++){let r=0;for(let b=0;b<9;b++)r|=((i>>b)&1)<<(8-b);rv[i]=r}
+  for(let i=0;i<440;i++)win[i]=.5-.5*Math.cos(2*Math.PI*(i+.5)/440);
+  const re=new Float64Array(NF),im=new Float64Array(NF);
+  return(x,o,out,q)=>{re.fill(0);im.fill(0);for(let i=0;i<440;i++)re[rv[i]]=x[o+i]*win[i];
+    for(let n=2;n<=NF;n*=2){const h=n/2,st=NF/n;for(let i=0;i<NF;i+=n)for(let j=0;j<h;j++){const a=i+j,b=a+h,wr=c[j*st],wi=s[j*st],tr=re[b]*wr-im[b]*wi,ti=re[b]*wi+im[b]*wr;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti}}
+    for(let b=0;b<NB;b++)out[q+b]=Math.pow((re[b+B0]**2+im[b+B0]**2)*(b+B0+3),.25)}})();
+// Fondamentale (170 à 540 Hz) sur 20 ms : c'est elle qui trahit le mieux gracenotes et strikes,
+// et les clics de métronome n'ont presque pas d'énergie dans cette zone
+const FF0=170,FPAS=7,NFF=54;
+const _fond=(()=>{const W=110,fs=SR/4,C=new Float32Array(NFF*W),S=new Float32Array(NFF*W),v=new Float32Array(NFF);
+  for(let k=0;k<NFF;k++)for(let i=0;i<W;i++){const a=2*Math.PI*(FF0+k*FPAS)*i/fs,w=.5-.5*Math.cos(2*Math.PI*(i+.5)/W);C[k*W+i]=Math.cos(a)*w;S[k*W+i]=Math.sin(a)*w}
+  return(y,o)=>{let m=0;for(let k=0;k<NFF;k++){let a=0,b=0;const q=k*W;for(let i=0;i<W;i++){const s=y[o+i];a+=s*C[q+i];b+=s*S[q+i]}v[k]=Math.sqrt(a*a+b*b);if(v[k]>v[m])m=k}
+    let d=0;if(m>0&&m<NFF-1){const a=v[m-1],b=v[m],c=v[m+1],z=a-2*b+c;if(z)d=(a-c)/(2*z)}return[FF0+(m+d)*FPAS,v[m]]}})();
+function graves(x){let y=x;for(const Q of[.5412,1.3066]){const w=2*Math.PI*750/SR,al=Math.sin(w)/(2*Q),cw=Math.cos(w),a0=1+al,b0=(1-cw)/2/a0,b1=(1-cw)/a0,a1=-2*cw/a0,a2=(1-al)/a0,z=new Float32Array(x.length);
+    let x1=0,x2=0,y1=0,y2=0;for(let i=0;i<y.length;i++){const v=b0*y[i]+b1*x1+b0*x2-a1*y1-a2*y2;x2=x1;x1=y[i];y2=y1;y1=v;z[i]=v}y=z}
+  const o=new Float32Array(Math.floor(x.length/4));for(let i=0;i<o.length;i++)o[i]=y[i*4];return o}
+const quant=(a,p)=>{const b=Float32Array.from(a).sort();return b[Math.min(b.length-1,Math.floor(p*b.length))]||0};
+
+async function suivre(x,progres){
+  const h=passeHaut(x),bas=graves(x),n=Math.max(0,Math.floor((x.length-FEN-LAGMAX-2)/PAS)),X=new Float32Array(n*NB),r=new Float32Array(n),g=new Float32Array(n),ga=new Float32Array(n);
+  const m=Math.ceil(n/3),f=new Float32Array(m),c=new Float32Array(m); // hauteur toutes les 12 ms
+  for(let i=0;i<n;i++){
+    _fft(x,i*PAS,X,i*NB);[g[i],ga[i]]=_fond(bas,i*PAS/4);let e=0;for(let k=0;k<440;k+=4)e+=x[i*PAS+k]**2;r[i]=Math.sqrt(e/110);
+    if(i%3===0){const q=hauteur(h,Math.max(0,i*PAS+220-FEN/2));f[i/3]=q.f;c[i/3]=q.c}
+    if(i%1500===1499){progres&&progres(i/n);await new Promise(z=>setTimeout(z))}}
+  const fort=quant(r,.9),bruit=quant(r,.05),seuil=Math.max(fort*.03,Math.min(bruit*2,fort*.25),2e-4);
+  // fond permanent (bourdon) : ce qui reste présent dans presque toutes les fenêtres sonores
+  const son=[];for(let i=0;i<n;i+=Math.max(1,Math.floor(n/3000)))if(r[i]>seuil)son.push(i);
+  const fond=new Float32Array(NB);for(let b=0;b<NB;b++)fond[b]=quant(son.map(i=>X[i*NB+b]),.1);
+  const nrj=new Float32Array(n);
+  for(let i=0;i<n;i++){let e=0;for(let b=0;b<NB;b++){const v=Math.max(0,X[i*NB+b]-fond[b]);X[i*NB+b]=v;e+=v*v}nrj[i]=Math.sqrt(e)}
+  const nmed=quant(son.map(i=>nrj[i]),.6);
+  // clics de métronome : énergie bien au-dessus des notes et spectre sans creux entre les harmoniques
+  const clic=new Uint8Array(n),nh=quant(son.map(i=>nrj[i]),.85);
+  for(let i=0;i<n;i++)if(nrj[i]>1.3*nh&&quant(X.subarray(i*NB,i*NB+NB),.25)>.36*nrj[i]/Math.sqrt(NB))clic.fill(1,Math.max(0,i-1),Math.min(n,i+6));
+  return{n,X,r,g,ga,gmed:quant(son.map(i=>ga[i]),.5),seuil,f,c,m,nrj,nmed,clic,duree:x.length/SR};
+}
+// Accord : on cherche le degré 1 (Sib grave) qui explique le mieux les hauteurs, practice (~235 Hz) ou cornemuse (~475 Hz)
+function accords(tr){
+  const h=new Map();let tot=0;
+  for(let i=1;i+1<tr.m;i++)if(tr.c[i]>.7&&tr.f[i]>0&&Math.abs(tr.f[i]/tr.f[i-1]-1)<.02){const b=Math.round(1200*Math.log2(tr.f[i]/236)/5);h.set(b,(h.get(b)||0)+1);tot++}
+  const note=(d)=>{let v=0;for(const[b,w]of h){let m=1e9;for(const c of CENTS)m=Math.min(m,Math.abs(b*5-d-c));v+=w*Math.exp(-(m*m)/1200)}return v};
+  const s=[];for(let d=-160;d<=130;d+=5)s.push({d,v:note(d)*Math.exp(-(d*d)/250000)});
+  let corn=0;for(let d=1060;d<=1330;d+=5)corn=Math.max(corn,note(d));
+  const pics=s.filter((p,i)=>p.v>=(s[i-1]?.v??0)&&p.v>=(s[i+1]?.v??0)).sort((a,b)=>b.v-a.v);
+  tr.cornemuse=tot>50&&corn>1.3*(pics[0]?.v||0); // une octave au-dessus du practice
+  if(!pics.length||!pics[0].v)return[236];
+  return pics.filter(p=>p.v>.75*pics[0].v).slice(0,3).map(p=>236*2**(p.d/1200));
+}
+/* Étape 3 : modèle spectral de chaque note, appris sur les notes tenues de l'enregistrement */
+function modeles(tr,la){
+  const pos=CENTS.map(()=>[]),lab=new Int8Array(tr.m).fill(-1);
+  for(let i=0;i<tr.m;i++)if(tr.c[i]>.7&&tr.f[i]>0){const ct=1200*Math.log2(tr.f[i]/la);let k=0;for(let q=1;q<9;q++)if(Math.abs(CENTS[q]-ct)<Math.abs(CENTS[k]-ct))k=q;
+    if(Math.abs(CENTS[k]-ct)<65){lab[i]=k;pos[k].push(ct)}}
+  for(const k of[3,6])if(pos[k].length<=6){const autre=CENTS[k]+(CENTS[k]===290||CENTS[k]===805?95:-95);
+    for(let i=0;i<tr.m;i++)if(lab[i]<0&&tr.c[i]>.7&&tr.f[i]>0){const ct=1200*Math.log2(tr.f[i]/la);if(Math.abs(ct-autre)<42){lab[i]=k;pos[k].push(ct)}}}
+  const vus=new Set(),haut=CENTS.map((c,k)=>pos[k].length>6?mediane(pos[k]):c),T=CENTS.map(()=>new Float64Array(NB)),nb=new Array(9).fill(0);
+  for(let i=2;i+2<tr.m;i++){const k=lab[i];if(k<0||lab[i-1]!==k||lab[i+1]!==k||lab[i-2]!==k||lab[i+2]!==k)continue;
+    const t=i*3;if(t>=tr.n||tr.nrj[t]<tr.nmed*.3)continue;nb[k]++;for(let b=0;b<NB;b++)T[k][b]+=tr.X[t*NB+b]/tr.nrj[t]}
+  const connus=[...Array(9).keys()].filter(k=>nb[k]>=8);if(!connus.length)return null;
+  for(let k=0;k<9;k++)if(pos[k].length<=6){const L=[];
+    for(let i=1;i+1<tr.n;i++)if(tr.ga[i]>.3*tr.gmed&&tr.r[i]>tr.seuil){const c=z=>1200*Math.log2(tr.g[z]/la),v=c(i);
+      if(Math.abs(v-CENTS[k])<100&&Math.abs(c(i-1)-v)<45&&Math.abs(c(i+1)-v)<45&&haut.every((q,j)=>j===k||pos[j].length<=6||Math.abs(q-v)>55))L.push(v)}
+    if(L.length>=5){haut[k]=mediane(L);vus.add(k)}}
+  const norme=t=>{let e=0;for(const v of t)e+=v*v;e=Math.sqrt(e)||1;for(let b=0;b<NB;b++)t[b]/=e;return t};
+  const cos=(t,i)=>{let c=0;for(let q=0;q<NB;q++)c+=t[q]*tr.X[i*NB+q];return c/(tr.nrj[i]||1)};
+  for(const k of connus)norme(T[k]);
+  // notes jamais tenues (souvent La♭ aigu, joué seulement en gracenote) : timbre transposé depuis une note voisine,
+  // à la hauteur qui explique le mieux les instants que les notes connues n'expliquent pas
+  const flou=[];for(let i=0;i<tr.n;i++)if(!tr.clic[i]&&tr.r[i]>tr.seuil&&tr.nrj[i]>tr.nmed*.4){let m=0;for(const k of connus)m=Math.max(m,cos(T[k],i));if(m<.86)flou.push([i,m])}
+  for(let k=0;k<9;k++)if(nb[k]<8){let s=connus[0];for(const q of connus)if(Math.abs(haut[q]-haut[k])<Math.abs(haut[s]-haut[k]))s=q;
+    const bas=Math.max(CENTS[k]-70,k?haut[k-1]+75:-999),ht=Math.min(CENTS[k]+75,k<8?haut[k+1]-75:9999);let best=null;
+    for(let c=bas;c<=ht;c+=15){const rap=2**((haut[s]-c)/1200),t=new Float64Array(NB);
+      for(let b=0;b<NB;b++){const u=(b+B0)*rap-B0,i=Math.floor(u),v=u-i;t[b]=i>=0&&i+1<NB?T[s][i]*(1-v)+T[s][i+1]*v:0}norme(t);
+      let g=0;const ex=[];for(const[i,m]of flou){const d=cos(t,i)-m;if(d>.03){g+=d;ex.push([d,i])}}
+      if(!best||g>best.g)best={g,t,c,ex}}
+    if(best){T[k]=best.t;if(best.g>0&&!vus.has(k))haut[k]=best.c;
+      if(best.ex.length>=6){const t=new Float64Array(NB);for(const[,i]of best.ex.sort((a,b)=>b[0]-a[0]).slice(0,40))for(let q=0;q<NB;q++)t[q]+=tr.X[i*NB+q]/tr.nrj[i];norme(t);for(let q=0;q<NB;q++)t[q]=.5*t[q]+.5*best.t[q];T[k]=t}}}
+  for(const t of T){let e=0;for(const v of t)e+=v*v;e=Math.sqrt(e)||1;for(let b=0;b<NB;b++)t[b]/=e}
+  return{T,nb,haut};
+}
+const REGL={P:.7,G:5,creux:.74,wf:.8,large:60,mini:.25,conf:100,part:.3,min:.011};
+// Strikes et gracenotes très brefs : la note tenue s'efface 10 à 40 ms (un clic de métronome, lui, s'ajoute sans l'effacer)
+function couper(tr,M,ev,t0,dt){
+  const out=[],pj=(k,i)=>{let c=0;const T=M.T[k];for(let q=0;q<NB;q++)c+=T[q]*tr.X[i*NB+q];return c};
+  for(const e of ev){const a=Math.round((e.t0-t0)/dt),b=Math.round((e.t1-t0)/dt);if(b-a<18){out.push(e);continue}
+    const p=[];for(let i=a;i<b;i++)p.push(pj(e.n,i));let deb=a;
+    for(let i=4;i<p.length-4;i++){const base=quant(p.slice(Math.max(0,i-15),i+16),.6);if(p[i]>REGL.creux*base||tr.clic[a+i])continue;
+      let j=i;while(j<p.length-1&&p[j]<=.86*base)j++;while(i>0&&p[i-1]<=.86*base)i--;
+      if(j-i<=14&&j<p.length-3&&a+i-deb>3){let n=0,mx=-1;for(let k=0;k<9;k++)if(k!==e.n){let s=0;for(let z=i;z<j;z++)s+=pj(k,a+z)/(tr.nrj[a+z]||1);if(s>mx){mx=s;n=k}}
+        out.push({n:e.n,t0:t0+deb*dt,t1:t0+(a+i)*dt},{n,t0:t0+(a+i)*dt,t1:t0+(a+j)*dt});deb=a+j}
+      i=j}
+    out.push({n:e.n,t0:t0+deb*dt,t1:e.t1})}
+  return out;
+}
+function segmenter(tr,la){
+  const M=modeles(tr,la);if(!M)return[];
+  // étape 4 : chemin de notes le plus probable (Viterbi), avec un coût à chaque changement
+  const S=10,P=REGL.P,back=new Uint8Array(tr.n*S),cs=new Float64Array(9);let v=new Float64Array(S);
+  for(let i=0;i<tr.n;i++){
+    let b=0;for(let k=1;k<S;k++)if(v[k]<v[b])b=k;
+    const lf=tr.ga[i]>REGL.mini*tr.gmed?REGL.wf:0,cg=lf?1200*Math.log2(tr.g[i]/la):0;
+    const w=new Float64Array(S),e0=tr.nrj[i],muet=tr.r[i]<tr.seuil||e0<tr.nmed*.35;let mx=0;
+    if(!muet)for(let k=0;k<9;k++){let c=0;const T=M.T[k];for(let q=0;q<NB;q++)c+=T[q]*tr.X[i*NB+q];cs[k]=c/e0;if(cs[k]>mx)mx=cs[k]}
+    for(let k=0;k<S;k++){
+      const e=tr.clic[i]?(muet?.1:k===9?(lf?.9:.1):lf*Math.min(1,((cg-M.haut[k])/REGL.large)**2)+(1-lf)*.1*Math.min(1,(mx-cs[k])*REGL.G)):muet?(k===9?0:.8):k===9?.9:lf*Math.min(1,((cg-M.haut[k])/REGL.large)**2)+(1-lf)*Math.min(1,(mx-cs[k])*REGL.G);
+      if(v[k]<=v[b]+P){w[k]=v[k]+e;back[i*S+k]=k}else{w[k]=v[b]+P+e;back[i*S+k]=b}
+    }v=w}
+  const st=new Uint8Array(tr.n);let k=0;for(let q=1;q<S;q++)if(v[q]<v[k])k=q;
+  for(let i=tr.n-1;i>=0;i--){st[i]=k;k=back[i*S+k]}
+  const dt=PAS/SR,t0=(220-PAS/2)/SR;let ev=[];
+  for(let i=0;i<tr.n;){let j=i;while(j<tr.n&&st[j]===st[i])j++;if(st[i]<9)ev.push({n:st[i],t0:t0+i*dt,t1:t0+j*dt});i=j}
+  if(REGL.creux)ev=couper(tr,M,ev,t0,dt);ev=ev.filter(e=>e.t1-e.t0>=REGL.min);
+  const out=[];
+  for(const e of ev){const p=out[out.length-1];
+    if(p&&e.t0-p.t1<.06){if(p.n===e.n){p.t1=e.t1;continue}const m=(p.t1+e.t0)/2;p.t1=e.t0=m}
+    out.push({...e})}
+  // une note tenue doit avoir une hauteur franche : écarte clics, souffles et résonances
+  for(let i=out.length-1;i>=0;i--){const e=out[i],a=Math.round((e.t0-t0)/dt/3),b=Math.round((e.t1-t0)/dt/3);const lg=e.t1-e.t0;
+    if(lg<.1){let c=0;for(let q=a*3;q<b*3&&q<tr.n;q++)c+=tr.clic[q];let conf=0,nc=0;for(let q=Math.round((e.t0-t0)/dt);q<Math.round((e.t1-t0)/dt)&&q<tr.n;q++){nc++;if(tr.ga[q]>REGL.mini*tr.gmed&&Math.abs(1200*Math.log2(tr.g[q]/la)-M.haut[e.n])<REGL.conf)conf++}
+      if(c>.4*(b-a)*3&&conf<REGL.part*nc){const s=out[i+1];if(s&&s.t0-e.t1<.01)s.t0=e.t0;out.splice(i,1);continue}}
+    if(lg<.07)continue;
+    let ok=0,nb=0;for(let q=a+1;q<b&&q<tr.m;q++){if(tr.clic[q*3])continue;nb++;if(tr.c[q]>.6&&tr.f[q]>0&&Math.abs(1200*Math.log2(tr.f[q]/la)-M.haut[e.n])<110)ok++}
+    if(nb&&ok<.35*nb)out.splice(i,1)}
+  // un son bref isolé entre deux silences n'est pas une note
+  const net=out.filter((e,i)=>e.t1-e.t0>.13||(out[i-1]&&e.t0-out[i-1].t1<.06)||(out[i+1]&&out[i+1].t0-e.t1<.06));
+  // notes brèves : ressemblance avec chacune des 9 notes, pour ne signaler une erreur que si elle est nette
+  for(const e of net)if(e.t1-e.t0<.08){const a=Math.round((e.t0-t0)/dt),b=Math.round((e.t1-t0)/dt),z=a+b>>1,p=new Array(9).fill(0);
+    for(let i=Math.max(0,z-1);i<=z+1&&i<tr.n;i++)for(let k=0;k<9;k++){let c=0;for(let q=0;q<NB;q++)c+=M.T[k][q]*tr.X[i*NB+q];p[k]+=c/(tr.nrj[i]||1)/3}e.p=p}
+  net.modele=M;return net;
+}
+// Sépare notes de mélodie et notes d'ornement (40 ms au plus par défaut ; MARGE = imprécision de la mesure)
+const SEUIL=40,MARGE=15;
+function grouper(ev,seuilMs){seuilMs+=MARGE;
+  const g=[];let gr=[];
+  for(let i=0;i<ev.length;i++){const e=ev[i],s=ev[i+1];
+    if(e.t1-e.t0<seuilMs/1000){if(s&&s.t0-e.t1<.1)gr.push(e);else gr=[]}
+    else{g.push({n:e.n,main:e,gr,t0:gr.length?gr[0].t0:e.t0,t1:e.t1});gr=[]}}
+  return g;
+}
+function nomOrnement(gr,m,lang='fr'){
+  if(!gr.length)return'aucun ornement';
+  const k=gr.join(),N=NOMS[lang],C=COURTS[lang],de=x=>(/^[AEIOU]/.test(x)&&lang==='en'?'d’':'de ')+x;
+  if(gr.length===1)return gr[0]<m?`strike ${de(N[gr[0]])}`:`gracenote ${de(N[gr[0]])}`;
+  if(m===1&&/^(7,|8,|4,)?(1,)?0,1,0$/.test(k))return'birl';
+  if(m===4&&k==='0,4,3')return`throw sur ${N[4]} (léger)`;
+  if(m===4&&k==='0,4,0,3')return`throw sur ${N[4]} (lourd)`;
+  if(k==='0,4,0'||k==='0,2,0')return'grip';
+  if(k==='0,4,0,5'||k==='0,2,0,5')return'taorluath';
+  const d=m<4?4:m===4?5:m===5?6:7;
+  if(m<7&&k===`7,${m},${d}`)return`doublé ${de(N[m])}`;
+  if(m<7&&k===`8,${m},${d}`)return`doublé ${de(N[m])} (pouce)`;
+  if(m<7&&k===`${m},${d}`)return`demi-doublé ${de(N[m])}`;
+  if(m===7&&(k==='7,6'||k==='8,7,6'))return`doublé ${de(N[7])}`;
+  if(m===8&&k==='8,7')return`doublé ${de(N[8])}`;
+  return'ornement '+gr.map(x=>C[x]).join('-');
+}
+const NIVEAUX={debutant:{r:.55,ms:.09,orn:2.6,par:.04},normal:{r:.38,ms:.06,orn:1.9,par:.028},exigeant:{r:.24,ms:.04,orn:1.5,par:.018}};
+
+function aligner(T,type,L,seuil,tempo,pareil=()=>false){
+  const n=T.length,m=L.length,W=m+1,D=new Float64Array((n+1)*W).fill(1e9),bi=new Uint8Array((n+1)*W),bj=new Uint8Array((n+1)*W);
+  const dt=T.map(e=>e.t1-e.t0),dl=L.map(e=>e.t1-e.t0),lg=x=>Math.log2(x);
+  const cd=(a,b)=>Math.min(.8,.3*Math.abs(lg(b/(a*tempo))));
+  // paires « même note séparée par un ornement »
+  const fus=T.map((e,i)=>{if(!type[i])return[];const r=[];let g=0,s=dt[i];for(let k=i+1;k<n&&k-i<16;k++){s+=dt[k];if(type[k]){if(T[k].n!==e.n)break;r.push({k,g,s});if(r.length===2)break}else g++}return r});
+  const sep=L.map((e,j)=>{const r=[];let g=0,s=dl[j];for(let k=j+1;k<m&&k-j<10;k++){s+=dl[k];if(L[k].n===e.n&&dl[k]>=.045){r.push({k,g,s});if(r.length===2)break}else{if(dl[k]>=seuil*1.3)break;g++}}return r});
+  D[0]=0;
+  const va=(i,j,di,dj,c)=>{const q=(i+di)*W+j+dj;if(c<D[q]-1e-9){D[q]=c;bi[q]=di;bj[q]=dj}};
+  for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
+    const c=D[i*W+j];
+    if(i<n&&j<m){
+      const e=T[i],l=L[j];let k;
+      if(type[i])k=(e.n===l.n?0:1.1)+cd(dt[i],dl[j]);
+      else k=(e.n===l.n?0:pareil(e,l)?.08:.65)+Math.min(.8,.25*Math.max(0,lg(dl[j]/dt[i])-.5));
+      va(i,j,1,1,c+k);
+      if(type[i]&&e.n===l.n){
+        for(const f of fus[i])va(i,j,f.k-i+1,1,c+.3+.35*f.g+cd(f.s,dl[j]));
+        for(const f of sep[j])va(i,j,1,f.k-j+1,c+.3+.3*f.g+cd(dt[i],f.s));
+      }
+    }
+    const bord=j===0||j===m;
+    if(i<n)va(i,j,1,0,c+(type[i]?(bord?.65:1):(bord?.3:.5)));
+    if(j<m)va(i,j,0,1,c+(dl[j]<seuil?.4:1)*(i===0||i===n?.6:1));
+  }
+  const ops=[];let i=n,j=m;while(i||j){const q=i*W+j,a=bi[q],b=bj[q];ops.push({i:i-a,j:j-b,a,b});i-=a;j-=b}
+  return{cout:D[n*W+m],ops:ops.reverse()};
+}
+
+function comparer(ref,ev,opt={}){
+  const niv=NIVEAUX[opt.niveau||'normal'],lang=opt.lang||'fr',N=NOMS[lang],seuil=((ref.seuil||SEUIL)+MARGE)/1000;
+  // sur 20 ms, deux hauteurs voisines se confondent : on ne les distingue qu'en mode exigeant
+  const cl=n=>opt.niveau==='exigeant'?n:n<2?0:n>5?7:n,mg=opt.niveau==='exigeant'?.03:.08;
+  const pareil=(a,b)=>cl(a.n)===cl(b.n)||(b.p&&b.p[a.n]>=b.p[b.n]-mg)||(a.p&&a.p[b.n]>=a.p[a.n]-mg);
+  const G=ref.groupes,T=[],type=[],dans=[];
+  G.forEach((g,q)=>{for(const e of g.gr){T.push(e);type.push(0);dans.push(q)}T.push(g.main);type.push(1);dans.push(q)});
+  const vide={erreurs:[],notes:[],couvert:[0,-1],scores:null,cout:1e9};
+  // même règle que pour la référence : un son bref suivi d'un silence n'est ni une note ni un ornement
+  ev=ev.filter((e,i)=>e.t1-e.t0>=seuil||(ev[i+1]&&ev[i+1].t0-e.t1<.1));
+  if(!T.length||ev.length<2)return vide;
+  const longs=ev.filter(e=>e.t1-e.t0>=seuil).map(e=>e.t1-e.t0);
+  let tempo=longs.length?mediane(longs)/mediane(G.map(g=>g.main.t1-g.main.t0)):1;tempo=Math.max(.4,Math.min(3,tempo));
+  let al;
+  for(let p=0;p<2;p++){al=aligner(T,type,ev,seuil,tempo,pareil);
+    const r=al.ops.filter(o=>o.a===1&&o.b===1&&type[o.i]&&T[o.i].n===ev[o.j].n).map(o=>(ev[o.j].t1-ev[o.j].t0)/(T[o.i].t1-T[o.i].t0));
+    if(r.length>3)tempo=mediane(r)}
+  const R=G.map(()=>({main:null,joue:[],longues:[],etat:'manque',bon:0}));
+  let deb=-1,fin=-1,attente=[];
+  for(const o of al.ops){
+    const L=ev.slice(o.j,o.j+o.b);
+    if(!o.a){attente.push(L[0]);continue}
+    const q=dans[o.i],r=R[q];
+    if(attente.length){if(deb>=0||L.length)for(const e of attente)(e.t1-e.t0>=seuil*1.3?r.longues:r.joue).push(e);attente=[]}
+    if(!o.b)continue;
+    if(deb<0){deb=q;r.longues=[];r.joue=r.joue.filter(e=>L[0].t0-e.t1<.05).slice(-3)}
+    fin=dans[o.i+o.a-1];
+    if(!type[o.i]){r.joue.push(L[0]);continue}
+    r.main={n:L[0].n,t0:L[0].t0,t1:L[o.b-1].t1};r.etat=L[0].n===G[q].n?'ok':'faux';
+    if(o.b>1)r.ajout=L.slice(1,-1).filter(e=>e.n!==G[q].n);
+    for(let z=q+1;z<=fin&&o.a>1;z++)R[z]={main:null,joue:[],longues:[],etat:'fondu',avec:q};
+  }
+  if(deb<0)return vide;
+  while(deb<fin&&R[deb].etat==='manque')deb++;while(fin>deb&&R[fin].etat==='manque')fin--;
+  const err=[],add=(g,type,msg,aide)=>{if(!G[g].flou?.includes(type))err.push({g,type,msg,aide})};
+  const nom=(a,m)=>nomOrnement(a.map(e=>e.n),m,lang),suite=a=>a.map(e=>COURTS[lang][e.n]).join('-');
+  let nbOrn=0;
+  for(let q=deb;q<=fin;q++){
+    const g=G[q],r=R[q],nn=N[g.n];
+    if(g.gr.length)nbOrn++;
+    if(r.etat==='fondu'){if(g.gr.length)add(q,'orn',`Ornement manquant : ${nom(g.gr,g.n)}`,`Les deux ${nn} se fondent en une seule note : l’ornement doit les séparer nettement.`);continue}
+    if(r.etat==='manque')add(q,'note',`Note oubliée : ${nn}`,'Cette note de la référence n’a pas été entendue.');
+    if(r.etat==='faux')add(q,'note',`${N[r.main.n]} joué au lieu de ${nn}`,'Vérifiez le doigté de cette note.');
+    for(const e of r.longues)add(q,'note',`Note en trop avant ${nn} : ${N[e.n]}`,'Cette note n’existe pas dans la référence.');
+    if(r.etat==='manque')continue;
+    let J=r.joue.filter(e=>e.t1-e.t0>=niv.par||g.gr.some(a=>a.n===e.n));
+    if(g.gr.length){
+      if(!J.length)add(q,'orn',`Ornement manquant : ${nom(g.gr,g.n)}`,`À jouer avant ${nn} : ${suite(g.gr)}.`);
+      else if(J.length!==g.gr.length||g.gr.some((e,i)=>!pareil(e,J[i])))add(q,'orn',`Ornement inexact : ${nom(g.gr,g.n)}`,`Attendu ${suite(g.gr)}, entendu ${suite(J)}.`);
+      else{const a=g.gr.at(-1).t1-g.gr[0].t0,b=J.at(-1).t1-J[0].t0;
+        const lg=Math.max(...J.map(e=>e.t1-e.t0));
+        if(lg>seuil+.004)add(q,'orn',`Ornement trop lent : ${nom(g.gr,g.n)}`,`Une de ses notes dure ${Math.round(lg*1000)} ms, pour ${ref.seuil||SEUIL} ms au plus.`);
+        else if(b>a*Math.max(1,tempo)*niv.orn&&b-a*Math.max(1,tempo)>.035)add(q,'orn',`Ornement trop lent : ${nom(g.gr,g.n)}`,`${Math.round(b*1000)} ms contre ${Math.round(a*1000)} ms chez le professeur.`)}
+    }else if(J.length)add(q,'orn',`Note parasite avant ${nn} : ${suite(J)}`,'Doigts mal synchronisés au changement de note, ou ornement ajouté.');
+    const aj=(r.ajout||[]).filter(e=>e.t1-e.t0>=niv.par);
+    if(aj.length)add(q,'orn',`Note parasite pendant ${nn} : ${suite(aj)}`,'La note doit être tenue sans interruption.');
+  }
+  // Rythme : intervalles entre débuts de notes, comparés au tempo local de l'élève
+  const an=[];
+  for(let q=deb;q<=fin;q++){const r=R[q];if(r.main){const J=r.joue.filter(e=>e.t0<r.main.t0&&r.main.t0-e.t0<.6);r.debut=J.length&&G[q].gr.length?J[0].t0:r.main.t0;an.push({q,t:J.length||!G[q].gr.length?G[q].t0:G[q].main.t0,l:r.debut})}}
+  const iv=[];
+  for(let a=0;a+1<an.length;a++){const A=an[a],B=an[a+1];let sale=R[B.q].longues.length>0;for(let z=A.q+1;z<B.q;z++)if(R[z].etat==='manque')sale=true;
+    const t=B.t-A.t,l=B.l-A.l;if(!sale&&t>0&&l>0)iv.push({q:A.q,fin:B.l,deb:A.l,t,l,r:Math.log2(l/t)})}
+  const med=mediane(iv.map(x=>x.r));let nbR=0;
+  iv.forEach((x,k)=>{const v=iv.slice(Math.max(0,k-4),k+5);x.loc=v.length>=5?mediane(v.map(y=>y.r)):med;
+    const d=x.r-x.loc,ecart=x.l-x.t*2**x.loc;R[x.q].dev=d;
+    if(Math.abs(d)>niv.r&&Math.abs(ecart)>niv.ms){nbR++;
+      let trou=0;for(let z=1;z<ev.length;z++)if(ev[z].t0>x.deb&&ev[z].t0<=x.fin+.01)trou=Math.max(trou,ev[z].t0-ev[z-1].t1);
+      const pc=Math.round(Math.abs(2**d-1)*100),nn=N[G[x.q].n];
+      if(d>0&&trou>.15)add(x.q,'rythme',`Coupure de son après ${nn}`,`Silence de ${Math.round(trou*1000)} ms (respiration ?) qui décale la suite.`);
+      else add(x.q,'rythme',`${nn} ${d>0?'trop long':'trop court'} de ${pc} %`,'Par rapport à la référence, ramenée à votre tempo.')}
+  });
+  const nb=fin-deb+1,cpt=t=>new Set(err.filter(e=>e.type===t).map(e=>e.g)).size,pct=(a,b)=>b?Math.max(0,Math.round(100*(1-a/b))):null;
+  const t3=Math.floor(iv.length/3),der=t3>=4?mediane(iv.slice(-t3).map(x=>x.r))-mediane(iv.slice(0,t3).map(x=>x.r)):0;
+  const ordre={note:0,orn:1,rythme:2};err.sort((a,b)=>a.g-b.g||ordre[a.type]-ordre[b.type]);
+  return{erreurs:err,notes:R,couvert:[deb,fin],cout:al.cout,tempo:Math.round(100/2**med),derive:Math.abs(der)>.14?(der<0?'accélère':'ralentit'):'',
+    scores:{note:pct(cpt('note'),nb),rythme:pct(nbR,iv.length),orn:pct(cpt('orn'),Math.max(nbOrn,cpt('orn')))}};
+}
+async function analyserRef(x,seuil,la,progres){const tr=await suivre(x,progres),a=la||accords(tr)[0],ev=segmenter(tr,a);return{ev,la:a,seuil,duree:tr.duree,cornemuse:tr.cornemuse,groupes:grouper(ev,seuil)}}
+// Référence corrigée : chaque note garde le son du professeur (prélevé sur ses notes tenues, hors clics de métronome),
+// la partition donne la suite des notes, les ornements et un rythme exact, au tempo moyen du professeur
+function corriger(x,ref){
+  const G=ref.groupes,haut=ref.ev.modele?.haut||CENTS,hz=k=>ref.la*2**(haut[k]/1200),rms=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/(b-a))};
+  let c=0;const P=G.map(g=>{const p=c;c+=g.fig.reduce((s,f)=>s+f.d,0);return p}),L=[];
+  for(let q=0;q<G.length;q++)for(let z=q+1;z<G.length;z++)if(P[z]-P[q]>=4){L.push((G[z].t0-G[q].t0)/(P[z]-P[q]));break}
+  const noire=L.length?mediane(L):(G[G.length-1].t0-G[0].t0)/(P[P.length-1]||1);
+  // banque de sons : les plus longs passages propres de chaque note
+  const sale=new Uint8Array(x.length);for(let i=0;i<ref.clic.length;i++)if(ref.clic[i])sale.fill(1,Math.max(0,i*PAS-330),i*PAS+880);
+  const B=CENTS.map(()=>[]);
+  for(const e of ref.ev)if(e.n>=0&&e.n<9){const a=Math.round((e.t0+.025)*SR),b=Math.min(x.length,Math.round((e.t1-.02)*SR));let d=a;
+    for(let i=a;i<=b;i++)if(i===b||sale[i]){if(i-d>.07*SR)B[e.n].push({a:d,b:i,v:rms(d,i)});d=i+1}}
+  const niveau=quant(B.flat().map(s=>s.v),.5);if(!niveau)return null;
+  const banque=B.map(b=>b.sort((p,q)=>q.b-q.a-(p.b-p.a)).slice(0,12).filter(s=>s.v>niveau*.4).slice(0,4).map(s=>x.subarray(s.a,s.b))),dispo=[...Array(9).keys()].filter(k=>banque[k].length);
+  if(!dispo.length)return null;
+  // note jamais tenue (souvent La♭ aigu) : transposée depuis la note voisine la plus proche
+  for(let k=0;k<9;k++)if(!banque[k].length){const s=dispo.reduce((a,b)=>Math.abs(haut[b]-haut[k])<Math.abs(haut[a]-haut[k])?b:a),q=2**((haut[k]-haut[s])/1200),o=banque[s][0],y=new Float32Array(Math.floor((o.length-2)/q));
+    for(let i=0;i<y.length;i++){const u=i*q,j=Math.floor(u);y[i]=o[j]+(o[j+1]-o[j])*(u-j)}banque[k].push(y)}
+  // boucle sans couture : on revient en arrière d'un nombre entier de périodes, avec un fondu
+  const F=Math.round(.012*SR),tenir=(s,k,n)=>{if(s.length>=n)return s.slice(0,n);const o=new Float32Array(n),per=SR/hz(k),max=s.length-F;let J=0,m=-2;
+    for(let z=Math.floor(max-2.5*per);z<max;z++)if(z>0){let a=0,b=0,d=0;for(let i=0;i<F;i++){a+=s[i]*s[z+i];b+=s[i]**2;d+=s[z+i]**2}const v=a/Math.sqrt(b*d||1);if(v>m){m=v;J=z}}
+    for(let i=0;i<n;i++){const t=Math.floor(i/J),u=i%J;let v=s[u];if(t&&u<F){const w=u/F;v=v*w+s[J+u]*(1-w)}o[i]=v}return o};
+  const deb=.4,fin=deb+c*noire,y=new Float32Array(Math.ceil((fin+.5)*SR)),f=Math.round(.004*SR),tour=new Array(9).fill(0);
+  const poser=(k,t0,t1)=>{const a=Math.round(t0*SR),n=Math.round(t1*SR)-a+f,s=tenir(banque[k][tour[k]++%banque[k].length],k,n);let e=0;for(const v of s)e+=v*v;const g=niveau/(Math.sqrt(e/n)||1);
+    for(let i=0;i<n&&a+i<y.length;i++)y[a+i]+=s[i]*g*Math.min(1,i/f,(n-i)/f)};
+  const N=G.map((g,q)=>{const t0=deb+P[q]*noire,son=g.fig.reduce((s,z)=>s+(z.sil?0:z.d),0),t1=t0+son*noire,m=g.gr.length,pas=m?Math.min(.03,(t1-t0)*.6/m):0;
+    const gr=g.gr.map((e,i)=>({n:e.n,t0:t0+i*pas,t1:t0+(i+1)*pas})),o={...g,gr,flou:[],t0,t1,main:{n:g.n,t0:t0+m*pas,t1}};for(const e of gr)poser(e.n,e.t0,e.t1);poser(g.n,o.main.t0,t1);return o});
+  return{x:y,groupes:N,noire};
+}
+async function referenceCorrigee(x,ref){const c=corriger(x,ref);if(!c)return null;const r=await calerPartition([c.groupes],c.x,ref.seuil,ref.la);if(!r||r.cale<90||r.groupes.length!==c.groupes.length)return null;
+  // ce que l'analyse n'entend pas même dans cette version sans faute ne sera pas reproché à l'élève
+  return{x:c.x,noire:c.noire,ref:{...r,groupes:c.groupes.map((g,q)=>({...g,flou:r.groupes[q].flou})),cale:ref.cale,ecarts:ref.ecarts,mesure:ref.mesure,cornemuse:ref.cornemuse}}}
+async function analyserPrise(ref,x,opt,progres){
+  const tr=await suivre(x,progres);let best=null;
+  for(const la of opt.la?[opt.la]:accords(tr)){const ev=segmenter(tr,la),r=comparer(ref,ev,opt);r.ev=ev;r.la=la;if(!best||r.cout<best.cout)best=r}
+  best.cornemuse=tr.cornemuse;return best;
+}
+// Partition -> groupes (note + ornement) avec des temps théoriques
+function groupesPartition(notes,tempo){
+  const G=[];let gr=[],t=0;
+  for(const x of notes){
+    if(x.grace){gr.push(x.n);continue}
+    const d=x.d*60/tempo,p=G[G.length-1],f={type:x.type,pts:x.pts,d:x.d,mes:x.mes,num:x.num,pos:x.pos,sil:x.n<0,trio:x.trio};
+    if(x.n<0){if(p)p.fig.push(f)}
+    else if(x.lie&&p&&p.n===x.n&&!gr.length){p.fig.push(f);p.t1=p.main.t1=t+d}
+    else{const k=Math.min(gr.length*.028,d*.6),pas=gr.length?k/gr.length:0;
+      G.push({n:x.n,gr:gr.map((n,i)=>({n,t0:t+i*pas,t1:t+(i+1)*pas})),main:{n:x.n,t0:t+k,t1:t+d},t0:t,t1:t+d,fig:[f]});gr=[]}
+    t+=d}
+  return G}
+// Instants des temps dans l'enregistrement : la partition dit où ils tombent, le calage les place, puis on lisse le geste
+function battements(G,mesure){
+  const u=mesure&&mesure[1]===8&&mesure[0]%3===0?1.5:mesure&&mesure[1]===2?2:1,B=[];
+  G.forEach((g,q)=>{if(!g.fig)return;const D=g.fig.reduce((s,f)=>s+f.d,0),n=G[q+1],fin=n?n.t0:g.t1;let c=0;
+    for(const f of g.fig){for(let k=Math.ceil(f.pos/u-.001);k*u<f.pos+f.d-.001;k++)B.push({t:g.t0+(fin-g.t0)*(c+k*u-f.pos)/D,fort:k===0});c+=f.d}});
+  return B.map((b,i)=>{const a=Math.max(0,i-3),z=Math.min(B.length-1,i+3),m=z-a+1;if(m<3)return b;let sx=0,sy=0,sxx=0,sxy=0;
+    for(let j=a;j<=z;j++){sx+=j;sy+=B[j].t;sxx+=j*j;sxy+=j*B[j].t}const p=(m*sxy-sx*sy)/(m*sxx-sx*sx);return{t:(sy-p*sx)/m+p*i,fort:b.fort}})}
+// La partition fournit notes et ornements, l'enregistrement réel fournit les temps
+async function calerPartition(versions,x,seuil,la,tr){
+  tr??=await suivre(x);let best=null;
+  for(const a of la?[la]:accords(tr)){const ev=segmenter(tr,a);
+    for(const S of versions){const r=comparer({groupes:S,seuil},ev,{});if(r.couvert[1]<r.couvert[0])continue;if(!best||r.cout<best.r.cout)best={r,S,ev,a}}}
+  if(!best)return null;
+  const{r,S}=best,[deb,fin]=r.couvert,R=r.notes,anc=[];
+  for(let q=deb;q<=fin;q++)if(R[q].main){const v=R[q].debut??R[q].main.t0;if(!anc.length||v>anc[anc.length-1][1]+.02)anc.push([S[q].t0,v])}
+  const bout=Math.max(...R.map(z=>z.main?z.main.t1:0));if(S[fin].t1>anc[anc.length-1][0]&&bout>anc[anc.length-1][1])anc.push([S[fin].t1,bout]);
+  if(anc.length<4)return null;
+  const T=t=>{let i=anc.findIndex(q=>q[0]>t);if(i<0)i=anc.length-1;if(i<1)i=1;const A=anc[i-1],B=anc[i];return A[1]+(B[1]-A[1])*(t-A[0])/(B[0]-A[0]||1)};
+  const G=[];
+  for(let q=deb;q<=fin;q++){const s=S[q],z=R[q],t0=T(s.t0),n=s.gr.length;
+    let t1=q<fin?T(S[q+1].t0):bout;if(z.main&&z.main.t1<t1-.1)t1=z.main.t1; // respiration après la note
+    t1=Math.max(t1,t0+.03);let dm=t0+Math.min(n*.028,(t1-t0)*.6);if(n&&z.main&&z.joue.length&&z.main.t0>t0&&z.main.t0<t0+(t1-t0)*.7)dm=z.main.t0;
+    const pas=n?(dm-t0)/n:0;G.push({...s,flou:r.erreurs.filter(e=>e.g===q&&e.type!=='rythme').map(e=>e.type),t0,t1,main:{n:s.n,t0:dm,t1},gr:s.gr.map((e,i)=>({n:e.n,t0:t0+i*pas,t1:t0+(i+1)*pas}))})}
+  const ok=R.filter(z=>z.etat==='ok'||z.etat==='fondu').length;
+  return{remarques:r.erreurs.map(e=>({type:e.type,msg:e.msg,mes:S[e.g].fig[0].num??S[e.g].fig[0].mes})),clic:tr.clic,ev:best.ev,la:best.a,seuil,duree:tr.duree,cornemuse:tr.cornemuse,groupes:G,cout:r.cout,cale:Math.round(100*ok/S.length),ecarts:r.erreurs.filter(e=>e.type==='note').map(e=>({...e,g:e.g-deb,mes:S[e.g].fig[0].num??S[e.g].fig[0].mes})),partiel:fin-deb+1<S.length};
+}
+// Son de practice synthétique, pour l'exemple intégré. seq : [note, durée ms] ; note -1 = silence
+function synthese(seq,la=236,bruit=.004){
+  const tot=seq.reduce((s,e)=>s+e[1],0)/1000+.6,x=new Float32Array(Math.ceil(tot*SR));let ph=0,i=Math.floor(.3*SR),am=0,t=.3,g=7;
+  const h=[1,.25,.7,.2,.45,.12,.25,.08,.12];
+  for(const[n,d]of seq){t+=d/1000;const f=n<0?la:la*2**(CENTS[n]/1200);
+    for(;i<t*SR;i++){am+=((n<0?0:.16)-am)*.02;ph+=2*Math.PI*f*(1+.002*Math.sin(i/SR*2*Math.PI*1.3))/SR;let v=0;for(let k=0;k<9;k++)v+=h[k]*Math.sin((k+1)*ph+k);x[i]=v*am}}
+  for(let k=0;k<x.length;k++){g=(g*16807)%2147483647;x[k]+=(g/1073741823-1)*bruit}
+  return x;
+}
+</script>
+
+<script>
+"use strict";
+/* ===== STOCKAGE : dossier partagé (Google Drive pour ordinateur) ou navigateur ===== */
+const $=(s,p=document)=>p.querySelector(s),$$=(s,p=document)=>[...p.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'sans-nom';
+const idb=new Promise((ok,ko)=>{const r=indexedDB.open('pupitre-cornemuse',1);r.onupgradeneeded=()=>{r.result.createObjectStore('fichiers');r.result.createObjectStore('divers')};r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function db(st,mode,fn){const b=await idb;return new Promise((ok,ko)=>{const t=b.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q.result);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})}
+const Local={type:'local',
+  liste:()=>db('fichiers','readonly',s=>s.getAllKeys()),
+  async lire(p){const b=await db('fichiers','readonly',s=>s.get(p));if(!b)throw Error('Fichier introuvable : '+p);return b},
+  ecrire:(p,b)=>db('fichiers','readwrite',s=>s.put(b,p)),
+  suppr:p=>db('fichiers','readwrite',s=>s.delete(p))};
+const Dossier=h=>({type:'dossier',nom:h.name,
+  async liste(){const out=[];const va=async(d,pre,n)=>{for await(const[k,e]of d.entries())if(e.kind==='file')out.push(pre+k);else if(n<3&&!k.startsWith('.'))await va(e,pre+k+'/',n+1)};await va(h,'',0);return out},
+  async parent(p,create){const a=p.split('/'),f=a.pop();let d=h;for(const x of a)d=await d.getDirectoryHandle(x,{create});return[d,f]},
+  async lire(p){const[d,f]=await this.parent(p,false);return(await d.getFileHandle(f)).getFile()},
+  async ecrire(p,b){const[d,f]=await this.parent(p,true),w=await(await d.getFileHandle(f,{create:true})).createWritable();await w.write(b);await w.close()},
+  async suppr(p){const[d,f]=await this.parent(p,false);await d.removeEntry(f)}});
+let FS=Local,attenteDossier=null;
+const peutDossier='showDirectoryPicker'in window;
+async function choisirDossier(){try{const h=await showDirectoryPicker({id:'pupitre',mode:'readwrite'});await db('divers','readwrite',s=>s.put(h,'dossier'));FS=Dossier(h);attenteDossier=null;accueil()}catch(e){if(e.name!=='AbortError')dire('Dossier inaccessible : '+e.message)}}
+async function reprendreDossier(){const h=attenteDossier;if(await h.requestPermission({mode:'readwrite'})==='granted'){FS=Dossier(h);attenteDossier=null;accueil()}else dire('Accès au dossier refusé.')}
+async function quitterDossier(){await db('divers','readwrite',s=>s.delete('dossier'));FS=Local;attenteDossier=null;accueil()}
+
+/* ===== RÉGLAGES ===== */
+const reg=Object.assign({role:'eleve',nom:'',lang:'fr',niveau:'normal',la:0},JSON.parse(localStorage.getItem('pupitre')||'{}'));
+const garder=()=>localStorage.setItem('pupitre',JSON.stringify(reg));
+let minuterie;function dire(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(minuterie);minuterie=setTimeout(()=>m.style.display='none',5500)}
+function majRole(){$$('[data-role]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===reg.role))}
+$$('[data-role]').forEach(b=>b.onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');reg.role=b.dataset.role;garder();majRole();cur?ouvrir(cur.air.id):accueil()});
+$('#btnReg').onclick=()=>{const d=$('#reglages'),opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join('');
+  d.innerHTML=`<h2>Réglages</h2><label class="champ"><span>Votre nom</span><input type="text" id="rNom" value="${esc(reg.nom)}"></label>
+  <label class="champ"><span>Écriture</span><select id="rLang">${opt({fr:'Bretonne : La♭ Si♭ Do Ré Mi♭…',en:'Écossaise : G A B C D…'},reg.lang)}</select></label>
+  <label class="champ"><span>Exigence de la correction</span><select id="rNiv">${opt({debutant:'Débutant (tolérant)',normal:'Normal',exigeant:'Exigeant'},reg.niveau)}</select></label>
+  <label class="champ"><span>Fréquence de votre Si♭ grave (doigté du bas, Low A)</span><select id="rLa">${opt({0:'Détection automatique (conseillé)',...Object.fromEntries(Array.from({length:33},(_,i)=>[216+i,216+i+' Hz']))},reg.la)}</select></label>
+  <p class="doux">À fixer seulement si toutes les notes semblent décalées d’un degré.</p>
+  <div class="ligne"><button class="p" id="rOk">Enregistrer</button><button id="rNon">Annuler</button></div>`;
+  $('#rNon').onclick=()=>d.close();$('#rOk').onclick=()=>{reg.nom=$('#rNom').value.trim();reg.lang=$('#rLang').value;reg.niveau=$('#rNiv').value;reg.la=+$('#rLa').value;garder();d.close();
+    if(!enreg){if(cur)rafraichir();else accueil()}};d.showModal()};
+
+/* ===== AUDIO ===== */
+let ctxA;const ctx=()=>ctxA||(ctxA=new(window.AudioContext||webkitAudioContext)());
+async function decoder(blob){
+  const buf=await ctx().decodeAudioData(await blob.arrayBuffer());
+  if(buf.duration<.5)throw Error('enregistrement trop court');
+  const o=new OfflineAudioContext(1,Math.ceil(buf.duration*SR),SR),s=o.createBufferSource();s.buffer=buf;s.connect(o.destination);s.start();
+  return(await o.startRendering()).getChannelData(0);
+}
+function wav(x){const d=new DataView(new ArrayBuffer(44+x.length*2)),t=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  t(0,'RIFF');d.setUint32(4,36+x.length*2,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,SR,true);d.setUint32(28,SR*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);t(36,'data');d.setUint32(40,x.length*2,true);
+  for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([d.buffer],{type:'audio/wav'})}
+const son=new Audio();let lecture=null;son.preservesPitch=true;
+function stop(){son.pause();if(!enreg)veille?.release();for(const o of clics)try{o.stop()}catch(e){}clics.clear();if(lecture){const l=lecture;lecture=null;l.fini&&l.fini()}$$('.curseur').forEach(c=>c.style.display='none');$$('.joue').forEach(c=>c.classList.remove('joue'));$$('[data-lit]').forEach(b=>{b.textContent=b.dataset.lit})}
+function jouer(url,a=0,b=1e9,o={}){return new Promise(ok=>{stop();const l=lecture={fini:ok,b,cur:o.cur};
+  const go=()=>{if(lecture!==l)return;son.currentTime=a;son.playbackRate=o.vitesse||1;if(o.temps&&$('#metro')?.checked)ctx().resume();l.k=o.temps?o.temps.findIndex(b=>b.t>=a-.02):-1;son.play().catch(()=>stop());l.a=l.h=son.currentTime;l.p=performance.now();eveil();requestAnimationFrame(tic)};
+  const tic=()=>{if(lecture!==l)return;const v=son.currentTime,n=performance.now();if(son.ended||v>=b)return stop();
+    if(!son.paused&&v>l.a){l.h+=(n-l.p)/1000*son.playbackRate;const d=v-l.h;l.h+=Math.abs(d)>.12?d:d*.08}l.p=n;l.cur&&l.cur(l.h);
+    while(l.k>=0&&l.k<o.temps.length&&o.temps[l.k].t<son.currentTime+.12*son.playbackRate){const q=o.temps[l.k++],d=(q.t-son.currentTime)/son.playbackRate;if(!son.paused&&d>-.03&&$('#metro')?.checked)clic(ctx().currentTime+Math.max(0,d),q.fort)}
+    requestAnimationFrame(tic)};
+  if(son.src!==url){son.src=url;son.onloadedmetadata=go}else go()})}
+function bascule(btn,f){if(lecture&&btn.textContent==='Arrêter'){stop();return}stop();btn.dataset.lit=btn.textContent;const p=f();btn.textContent='Arrêter';return p}
+
+// Métronome ajouté à l'écoute seulement : le fichier enregistré n'est jamais modifié
+function clic(quand,fort){const c=ctx(),o=c.createOscillator(),g=c.createGain();o.frequency.value=fort?1760:1175;g.gain.setValueAtTime(fort?.5:.3,quand);g.gain.exponentialRampToValueAtTime(.001,quand+.05);o.connect(g).connect(c.destination);o.start(quand);o.stop(quand+.06);clics.add(o);o.onended=()=>clics.delete(o)}
+const clics=new Set();
+let enreg=null;
+async function demarrerMicro(zone,avecRef){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return dire('Micro indisponible ici. Sur téléphone, l’app doit être ouverte depuis une adresse https. Vous pouvez aussi importer un fichier audio.');
+  let flux;try{flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){return dire('Le micro n’a pas pu être ouvert. Autorisez-le dans le navigateur.')}
+  stop();const c=ctx();await c.resume();const an=c.createAnalyser();an.fftSize=4096;const src=c.createMediaStreamSource(flux);src.connect(an);
+  const mr=new MediaRecorder(flux,{audioBitsPerSecond:160000}),bouts=[];mr.ondataavailable=e=>e.data.size&&bouts.push(e.data);
+  const buf=new Float32Array(an.fftSize),red=new Float32Array(FEN+LAGMAX+4),t0=performance.now();let sature=false,maxi=0;
+  enreg={mr};mr.start(500);eveil();
+  if(avecRef){const z=$('#pR');z?.debut?.();jouer(avecRef,0,1e9,{temps:cur.temps,cur:bandeau()?z?.curseur:null})}
+  const vu=$('.vu i',zone),dir=$('.direct',zone),tps=$('.temps',zone);
+  (function tic(){if(!enreg)return;an.getFloatTimeDomainData(buf);let p=0;for(const v of buf)p=Math.max(p,Math.abs(v));maxi=Math.max(maxi,p);if(p>.985)sature=true;
+    vu.style.width=Math.min(100,Math.sqrt(p)*100)+'%';vu.style.background=p>.95?'var(--note)':'';
+    const k=c.sampleRate/SR;for(let i=0;i<red.length;i++)red[i]=buf[Math.floor(i*k)]||0;const h=hauteur(passeHaut(red),0);
+    let n='–';if(p>.01&&h.c>.85){const ct=1200*Math.log2(h.f/(reg.la||cur?.ref?.la||230));let m=0;CENTS.forEach((x,i)=>{if(Math.abs(x-ct)<Math.abs(CENTS[m]-ct))m=i});if(Math.abs(CENTS[m]-ct)<90)n=NOMS[reg.lang][m]}
+    dir.textContent=n;const s=(performance.now()-t0)/1000;tps.textContent=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');requestAnimationFrame(tic)})();
+  return new Promise(ok=>{mr.onstop=()=>{flux.getTracks().forEach(t=>t.stop());src.disconnect();enreg=null;stop();vu.style.width=0;dir.textContent='';
+    if(maxi<.01)dire('Son très faible : rapprochez le micro du practice.');else if(sature)dire('Le son sature : éloignez un peu le micro.');
+    ok(new Blob(bouts,{type:mr.mimeType}))}});
+}
+function blocMicro(id,texte){return`<div class="ligne" id="${id}"><button class="rec">${texte}</button><div class="vu" aria-hidden="true"><i></i></div><span class="temps doux">0:00</span><span class="direct" aria-live="off"></span></div>`}
+function brancherMicro(id,recu,ref){const z=$('#'+id),b=$('.rec',z),t=b.textContent;b.onclick=async()=>{if(enreg){enreg.mr.stop();return}
+  const p=demarrerMicro(z,ref&&ref());const att=setInterval(()=>{if(enreg){b.textContent='Arrêter l’enregistrement';clearInterval(att)}},50);const blob=await p;clearInterval(att);b.textContent=t;if(blob)recu(blob)}}
+const choisirFichier=(accept,f)=>{const i=document.createElement('input');i.type='file';if(!(accept[0]==='.'&&matchMedia('(pointer:coarse)').matches))i.accept=accept;i.onchange=()=>i.files[0]&&f(i.files[0]);i.click()};
+
+// Bandeau : une seule ligne qui glisse sous le curseur (par défaut sur téléphone) ; page : lignes successives
+const bandeau=()=>(reg.vue||(Math.min(innerWidth,innerHeight)<600?'bandeau':'page'))==='bandeau';
+let geste=-1e9;for(const e of['wheel','touchmove'])addEventListener(e,()=>geste=performance.now(),{passive:true});
+// L'écran du téléphone reste allumé pendant l'écoute et l'enregistrement
+let veille=null;async function eveil(){try{if(!veille&&navigator.wakeLock){veille=await navigator.wakeLock.request('screen');veille.onrelease=()=>veille=null;if(!lecture&&!enreg)veille.release()}}catch(e){}}
+/* ===== PORTÉE ===== */
+const COUL={note:'var(--note)',rythme:'var(--rythme)',orn:'var(--orn)'},LETTRE={note:'N',rythme:'R',orn:'O'};
+const TYPES={whole:4,half:2,quarter:1,eighth:.5,'16th':.25,'32nd':.125,'64th':.0625};
+const valeur=f=>TYPES[f.type]||[4,2,1,.5,.25,.125].find(v=>v<=f.d+.01)||.125;
+function portee(zone,ref,res,clic){
+  const B=bandeau(),lz=zone.clientWidth||900,larg=B?1e9:Math.max(300,lz<560?lz/.8:lz),G=ref.groupes,XM=!!G[0]?.fig,DY=40,H=(res?176:104)+DY,y=n=>108-n*5,DX=48+10*ARMURE,med=mediane(G.map(g=>g.t1-g.t0))||.4,pps=Math.min(170,34/med);
+  const pts=[];const lf=f=>(f.sil?13:15)+18*Math.sqrt(f.d),lg0=g=>g.gr.length*8.5+(g.gr.length?4:0),tetes=[],lm={},cp=ref.mesure&&ref.mesure[1]===8&&ref.mesure[0]%3===0?1.5:1;let barres='',mesC=0;
+  const DX0=DX+(XM&&ref.mesure?.[0]?22:0);if(XM)for(const g of G)lm[g.fig[0].mes]=(lm[g.fig[0].mes]||0)+lg0(g)+g.fig.reduce((s,f)=>s+lf(f),0);
+  let sys=0,x=DX0,sv='',nb=0;const E={};if(res)for(const e of res.erreurs)(E[e.g]??=[]).push(e);
+  G.forEach((g,q)=>{
+    const wg=g.gr.length*8.5+(g.gr.length?4:0),types=[...new Set((E[q]||[]).map(e=>e.type))];
+    const wd=XM?Math.max(types.length*21+4,g.fig.reduce((s,f)=>s+lf(f),0)):Math.max(20,types.length*21+4,Math.min(230,(g.main.t1-g.main.t0)*pps));
+    const nm=XM&&g.fig[0].mes!==mesC;if(nm&&x>DX0+6&&x+lm[g.fig[0].mes]+8>larg-6){sys++;x=DX}
+    if(x+wg+wd>larg-6&&x>DX+6){sys++;x=DX}
+    if(nm&&B&&g.fig[0].num)barres+=`<text x="${x+2}" y="${sys*H+16}" font-size="11.5" fill="var(--doux)">${esc(g.fig[0].num)}</text>`;
+    const Y=sys*H,xm=x+wg+7,r=res&&res.notes[q],hors=res&&(q<res.couvert[0]||q>res.couvert[1]);
+    pts.push({t:g.t0,x,sys},{t:g.main.t0,x:x+wg,sys},{t:g.t1,x:x+wg+wd,sys});
+    const cn=types.includes('note')?COUL.note:'var(--encre)',co=types.includes('orn')?COUL.orn:'var(--encre)';
+    let s=`<g class="n" data-g="${q}" ${hors?'opacity=".3"':''}><title>${esc(NOMS[reg.lang][g.n]+(g.gr.length?', '+nomOrnement(g.gr.map(e=>e.n),g.n,reg.lang):'')+(E[q]?' – '+E[q].map(e=>e.msg).join(' ; '):''))}</title><rect class="z" x="${x-1}" y="${Y+4}" width="${wg+wd}" height="${H-10}" fill="transparent" rx="3"/>`;
+    const led=(xx,n,l)=>n<=2?`<path d="M${xx-l} ${Y+98}h${2*l}${n===0?`M${xx-l} ${Y+108}h${2*l}`:''}" stroke="#8a9894"/>`:'';
+    const gb=Y+Math.max(0,...g.gr.map(e=>y(e.n)))+25;g.gr.forEach((e,i)=>{const gx=x+6+i*8.5;s+=led(gx,e.n,5)+`<ellipse cx="${gx}" cy="${Y+y(e.n)}" rx="3.6" ry="2.8" fill="${co}"/><path d="M${gx-3.2} ${Y+y(e.n)}V${gb}" stroke="${co}"/>`});
+    if(g.gr.length)for(const k of[0,4.5,9])s+=g.gr.length>1?`<path d="M${x+2.8} ${gb-k}h${(g.gr.length-1)*8.5}" stroke="${co}" stroke-width="2.4"/>`:`<path d="M${x+2.8} ${gb-k}l5.5 -4.5" stroke="${co}" stroke-width="1.8"/>`;
+    if(!XM)s+=led(xm,g.n,9)+`<path d="M${xm} ${Y+y(g.n)}H${x+wg+wd-5}" stroke="${cn}" stroke-width="3" opacity=".3"/><ellipse cx="${xm}" cy="${Y+y(g.n)}" rx="6" ry="4.6" fill="${cn}"/>`;
+    else{let fx=xm,pr=null;g.fig.forEach((f,i)=>{const v=valeur(f),yy=Y+y(g.n);
+      if(f.mes!==mesC){const bx=i?fx-13:x-3;if(mesC&&bx>DX0+2)barres+=`<path d="M${bx} ${Y+48}v40" stroke="var(--encre)"/>`;mesC=f.mes}
+      if(f.sil){s+=v>=2?`<rect x="${fx-5}" y="${Y+(v>=4?58:63)}" width="11" height="5" fill="var(--encre)"/>`:`<text x="${fx-5}" y="${Y+80}" font-size="30" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols',serif">${v>=1?'\u{1D13D}':v>=.5?'\u{1D13E}':'\u{1D13F}'}</text>`}
+      else{s+=led(fx,g.n,9)+`<ellipse cx="${fx}" cy="${yy}" rx="6" ry="4.4" ${v>=2?`fill="#fff" stroke="${cn}" stroke-width="2"`:`fill="${cn}"`}/>`;
+        for(let k=0;k<f.pts;k++)s+=`<circle cx="${fx+10+k*5}" cy="${yy-(g.n%2?2.5:0)}" r="1.8" fill="${cn}"/>`;
+        if(pr!=null)s+=`<path d="M${pr+4} ${yy+8}Q${(pr+fx)/2} ${yy+16} ${fx-4} ${yy+8}" fill="none" stroke="var(--encre)" stroke-width="1.5"/>`;pr=fx;
+        if(v<4)tetes.push({x:fx+5.3,y:yy,nb:v>=1?0:Math.round(Math.log2(1/v)),cle:sys+'/'+f.mes+'/'+Math.floor(f.pos/cp+.001),sys,trio:f.trio})}
+      fx+=lf(f)})}
+    if(r&&r.etat==='faux'){const yy=Y+y(r.main.n);s+=`<path d="M${xm+8} ${yy-5}l10 10m0-10l-10 10" stroke="${COUL.note}" stroke-width="2.4"/>`}
+    if(r&&r.etat==='manque'&&!hors)s+=`<circle cx="${xm}" cy="${Y+y(g.n)}" r="10" fill="none" stroke="${COUL.note}" stroke-width="2" stroke-dasharray="3 2"/>`;
+    if(res){const L=wd-6,f=r&&r.dev!=null?2**r.dev:0;
+      s+=`<rect x="${x+wg+1}" y="${Y+105+DY}" width="${L}" height="4" fill="#9fada8"/>`;
+      if(f)s+=`<rect x="${x+wg+1}" y="${Y+112+DY}" width="${Math.max(3,Math.min(L*f,L+22))}" height="4" fill="${types.includes('rythme')?COUL.rythme:'var(--ok)'}"/>`;
+      types.forEach((t,i)=>s+=`<rect x="${x+wg+1+i*21}" y="${Y+124+DY}" width="18" height="18" rx="3" fill="${COUL[t]}"/><text x="${x+wg+10+i*21}" y="${Y+137.5+DY}" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">${LETTRE[t]}</text>`)}
+    sv+=s+'</g>';x+=wg+wd;nb=sys});
+  // hampes vers le haut et barres de croches par temps, comme sur les partitions du bagad
+  for(let i=0;i<tetes.length;){let j=i+1;if(tetes[i].nb)while(j<tetes.length&&tetes[j].nb&&tetes[j].cle===tetes[i].cle)j++;
+    const L=tetes.slice(i,j),yb=Math.min(...L.map(t=>t.y))-31;for(const t of L)barres+=`<path d="M${t.x} ${t.y}V${yb}" stroke="var(--encre)" stroke-width="1.4"/>`;
+    if(L.length===1)for(let k=0;k<L[0].nb;k++)barres+=`<path d="M${L[0].x} ${yb+k*6}q2 6 8 11" fill="none" stroke="var(--encre)" stroke-width="2.4"/>`;
+    else for(let a=0;a<L.length;a++)for(let k=0;k<L[a].nb;k++){const n=L[a+1],av=L[a-1];if(n&&n.nb>k)barres+=`<path d="M${L[a].x-.7} ${yb+k*5.5}H${n.x+.7}" stroke="var(--encre)" stroke-width="3.4"/>`;else if(!(av&&av.nb>k))barres+=`<path d="M${L[a].x} ${yb+k*5.5}h${av?-8:8}" stroke="var(--encre)" stroke-width="3.4"/>`}
+    if(L[0].trio===3&&L.length>1)barres+=`<text x="${(L[0].x+L[L.length-1].x)/2}" y="${yb-5}" font-size="11" font-style="italic" text-anchor="middle">3</text>`;
+    i=j}
+  const LT=B?x+24:larg;let lignes='';for(let s=0;s<=nb;s++){for(let l=0;l<5;l++)lignes+=`<path d="M4 ${s*H+88-l*10}H${LT-4}" stroke="#b9c4c0"/>`;lignes+=`<text x="6" y="${s*H+83}" font-size="50" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols','Bravura',serif">\u{1D11E}</text>`+[[37,68],[47,53],[57,73],[67,58],[77,78]].slice(0,ARMURE).map(([a,b])=>`<path d="M${a} ${s*H+b-15}v19c9-5 9-12 4-12q-2.5 0-4 3" fill="none" stroke="var(--encre)" stroke-width="1.6"/>`).join('')+`<text x="4" y="${s*H+14}" font-size="11.5" fill="var(--doux)">${B?(XM?'Mesure':''):(p=>Math.floor(p/60)+':'+String(Math.floor(p%60)).padStart(2,'0'))(pts.find(p=>p.sys===s)?.t||0)}</text>`}
+  zone.className=B?'portee bandeau':'portee';zone.innerHTML=`${B?'<div class="rouleau" tabindex="0">':''}<svg viewBox="0 0 ${LT} ${(nb+1)*H}" ${B?`width="${LT}" height="${H}"`:''} role="img" aria-label="Notes détectées">${lignes}${XM&&ref.mesure?.[0]?`<g font-size="24" font-weight="700" font-family="serif" text-anchor="middle"><text x="${DX+4}" y="67">${ref.mesure[0]}</text><text x="${DX+4}" y="87">${ref.mesure[1]}</text></g>`:''}${sv}<g pointer-events="none">${barres}</g><path class="curseur" d="M0 22V136" stroke="#e0a100" stroke-width="3" style="display:none"/></svg>${B?'</div>':''}`;
+  $$('g.n',zone).forEach(e=>e.onclick=()=>clic&&clic(+e.dataset.g));
+  const cu=$('.curseur',zone);
+  let sysV=-1,ici=null,off=null,gR=-1e9;const suit=()=>$('#suivre')?.checked!==false,rl=$('.rouleau',zone);
+  if(rl)for(const e of['wheel','touchmove'])rl.addEventListener(e,()=>gR=performance.now(),{passive:true});
+  const pos=t=>{let i=pts.findIndex(p=>p.t>t);if(i<0)i=pts.length-1;const b=pts[i],a=pts[Math.max(0,i-1)];if(!b)return null;const u=b.t>a.t?Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))):0;return{x:a.sys===b.sys?a.x+(b.x-a.x)*u:a.x,sys:a.sys}};
+  // les notes ne sont pas espacées proportionnellement à leur durée : on lisse sur 2 s pour que le bandeau glisse sans à-coups
+  const doux=t=>{let s=0,n=0;for(let d=-1;d<=1.001;d+=.1){const w=1+Math.cos(Math.PI*d);s+=w*pos(t+d).x;n+=w}return s/n};
+  // amène une note à l'écran (bandeau)
+  zone.aller=q=>{const p=rl&&pts[q*3];if(p)rl.scrollTo({left:p.x-rl.clientWidth*.4,behavior:'smooth'})};
+  zone.debut=()=>{sysV=-1;off=null};
+  zone.curseur=t=>{const a=pos(t);if(!a)return;cu.style.display='';
+    let q=G.findIndex(g=>g.t0>t);q=q<0?G.length-1:Math.max(0,q-1);if(q!==ici||!$('.joue',zone)){$('.joue',zone)?.classList.remove('joue');$(`g.n[data-g="${q}"]`,zone)?.classList.add('joue');ici=q}
+    cu.setAttribute('transform',`translate(${a.x} ${a.sys*H})`);const n=performance.now();
+    if(rl){if(!suit()||n-gR<2500){off=null;return}const but=Math.max(0,Math.min(rl.scrollWidth-rl.clientWidth,doux(t)-rl.clientWidth*.33));off=off==null?rl.scrollLeft-but:Math.abs(off)<.5?0:off*.88;rl.scrollLeft=but+off}
+    else if(a.sys!==sysV&&suit()&&n-geste>2500){sysV=a.sys;const b=zone.getBoundingClientRect(),ba=$('.barre',zone.parentNode);scrollTo({top:scrollY+b.top+a.sys*H*b.width/larg-(ba?ba.offsetHeight+4:12),behavior:'smooth'})}};
+}
+
+/* ===== ÉCRANS ===== */
+let cur=null;const app=$('#app');
+const lireJson=async p=>JSON.parse(await(await FS.lire(p)).text()),ecrireJson=(p,o)=>FS.ecrire(p,new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+async function accueil(){
+  stop();cur=null;let airs=[],f=[];
+  try{f=await FS.liste();for(const p of f)if(/^[^/]+\/air\.json$/.test(p))try{airs.push({...await lireJson(p),id:p.split('/')[0]})}catch(e){}}catch(e){dire('Lecture impossible : '+e.message)}
+  airs.sort((a,b)=>a.titre.localeCompare(b.titre));const prof=reg.role==='prof';
+  const st=attenteDossier?`<p><b>Dossier partagé « ${esc(attenteDossier.name)} »</b><br><span class="doux">Le navigateur demande de confirmer l’accès à chaque ouverture.</span></p><div class="ligne"><button class="p" id="sRep">Reconnecter</button><button id="sNon">Oublier ce dossier</button></div>`
+   :FS.type==='dossier'?`<p><b>Dossier partagé « ${esc(FS.nom)} »</b><br><span class="doux">Les airs et les prises sont enregistrés dans ce dossier.</span></p><div class="ligne"><button id="sAct">Actualiser</button><button id="sNon">Déconnecter</button></div>`
+   :`<p><b>Stockage : ce navigateur uniquement</b><br><span class="doux">${peutDossier?'Choisissez votre dossier Google Drive, synchronisé par Google Drive pour ordinateur, pour partager avec le pupitre.':'Ce navigateur ne peut pas ouvrir un dossier partagé. Utilisez Chrome ou Edge sur ordinateur, ou échangez des fichiers avec Importer et Exporter.'}</span></p>${peutDossier?'<button class="p" id="sDos">Choisir le dossier partagé</button>':''}`;
+  const avant=attenteDossier||!airs.length,carteS=`<section class="carte stock">${st}</section>`;
+  app.innerHTML=`${avant?carteS:''}
+  <section class="carte"><h2>Les airs</h2>${airs.length?`<ul class="airs">${airs.map(a=>{const n=f.filter(p=>p.startsWith(a.id+'/prises/')&&p.endsWith('.json')).length;return`<li><button data-air="${esc(a.id)}"><span><b>${esc(a.titre)}</b><br><span class="doux">${esc(a.genre||'')}</span></span><span class="doux">${n} prise${n>1?'s':''}</span></button></li>`}).join('')}</ul>`:`<p>Aucun air pour l’instant. ${prof?'Ajoutez le premier ci-dessous.':'Le professeur doit d’abord enregistrer une référence (bouton Professeur en haut).'}</p>`}
+  <div class="ligne" style="margin-top:14px"><button id="bImp">Importer un fichier du pupitre</button>${FS.type==='local'&&!airs.some(a=>a.id==='exemple')?'<button id="bEx">Essayer avec un exemple</button>':''}</div></section>
+  ${prof?`<section class="carte"><h3>Ajouter un air</h3><label class="champ"><span>Titre</span><input type="text" id="nT" maxlength="80"></label><label class="champ"><span>Genre (facultatif)</span><input type="text" id="nG" maxlength="60" placeholder="Marche 2/4, strathspey, reel…"></label><button class="p" id="nOk">Créer l’air</button></section>`:''}${avant?'':carteS}`;
+  const on=(i,g)=>{const e=$(i);if(e)e.onclick=g};
+  on('#sDos',choisirDossier);on('#sRep',reprendreDossier);on('#sNon',quitterDossier);on('#sAct',accueil);on('#bEx',exemple);on('#bImp',()=>choisirFichier('.pupitre,.json',importer));
+  on('#nOk',async()=>{const t=$('#nT').value.trim();if(!t)return dire('Indiquez un titre.');let id=slug(t),k=2;while(f.some(p=>p.startsWith(id+'/')))id=slug(t)+'-'+k++;
+    try{await ecrireJson(id+'/air.json',{titre:t,genre:$('#nG').value.trim(),seuil:SEUIL});ouvrir(id)}catch(e){dire('Écriture impossible : '+e.message)}});
+  $$('[data-air]').forEach(b=>b.onclick=()=>ouvrir(b.dataset.air));
+}
+async function ouvrir(id){
+  stop();if(cur?.pdf)URL.revokeObjectURL(cur.pdf);if(cur?.url)URL.revokeObjectURL(cur.url);if(cur?.essai)URL.revokeObjectURL(cur.essai.url);if(cur?.prise)URL.revokeObjectURL(cur.prise.url);
+  try{const air={...await lireJson(id+'/air.json'),id},f=await FS.liste();reglerGamme(air.armure||3);cur={air,f};
+    if(f.includes(id+'/reference.wav')){app.innerHTML='<p>Analyse de la référence…</p>';const b=await FS.lire(id+'/reference.wav');cur.url=URL.createObjectURL(b);cur.x=await decoder(b);
+      if(f.includes(id+'/partition.musicxml'))try{const txt=await(await FS.lire(id+'/partition.musicxml')).text(),a=lirePartition(txt,true,air.partie),b=lirePartition(txt,false,air.partie),t=air.tempo||a.tempo;
+        // une partition avec Ré♭ ou Sol♭ est parfois jouée en naturel au practice : on garde ce que l'enregistrement confirme
+        const vers=[groupesPartition(a.notes,t),groupesPartition(b.notes,t)],essais=a.reb||a.solb?[[a.reb,a.solb],[false,false]]:[[false,false]];let choix=null;const tr=await suivre(cur.x);
+        for(const e of essais){reglerGamme(a.cle,a.reb,a.solb,...e);const q=await calerPartition(vers,cur.x,SEUIL,air.la,tr);if(q&&(!cur.ref||q.cout<cur.ref.cout-.5)){cur.ref=q;choix=e}}
+        reglerGamme(a.cle,a.reb,a.solb,...(choix||essais[0]));cur.mixte=a.mixte;cur.parties=a.parties;cur.partie=a.partie;if(cur.ref)cur.ref.mesure=a.mesure;
+        const hj=cur.ref?.ev.modele?.haut,nj=cur.ref?.ev.modele?.nb;cur.naturel=!!hj&&((a.reb&&nj[3]>=8&&hj[3]>335)||(a.solb&&nj[6]>=8&&hj[6]>860));
+        if(!cur.ref||cur.ref.cale<75){cur.ref=null;cur.rate=true}
+        else if(air.corrige&&!air.synth){const k=await referenceCorrigee(cur.x,cur.ref);if(k){cur.ref=k.ref;cur.x=k.x;cur.corrigee=Math.round(60/k.noire);URL.revokeObjectURL(cur.url);cur.url=URL.createObjectURL(wav(k.x))}else dire('La version corrigée n’a pas pu être préparée : l’enregistrement d’origine est utilisé.')}}catch(e){dire('Partition illisible : '+e.message)}
+      cur.ref??=await analyserRef(cur.x,air.seuil||SEUIL,air.la)}
+    cur.xml=f.includes(id+'/partition.musicxml');if(cur.ref?.cale!=null)cur.temps=battements(cur.ref.groupes,cur.ref.mesure);
+    if(f.includes(id+'/partition.pdf'))cur.pdf=URL.createObjectURL(new Blob([await FS.lire(id+'/partition.pdf')],{type:'application/pdf'}));
+    pageAir()}catch(e){dire('Ouverture impossible : '+e.message);accueil()}
+}
+async function majAir(o){Object.assign(cur.air,o);const{id,...a}=cur.air;await ecrireJson(id+'/air.json',a)}
+// Le professeur décide : rien n'est corrigé sans son accord
+function proposition(){
+  if(cur.corrigee)return`<div class="propo"><p><b>Les élèves travaillent sur la version corrigée.</b> Le son du professeur y est remis en place d’après la partition, au tempo régulier de ${cur.corrigee} à la noire. L’enregistrement d’origine est conservé.</p><button data-cor="">Revenir à l’enregistrement</button></div>`;
+  const L=cur.ref.remarques||[],n=L.length;
+  return`<div class="propo"><p><b>${n?`${n} endroit${n>1?'s':''} de l’enregistrement ${n>1?'semblent':'semble'} s’écarter de la partition.`:'Aucun écart repéré entre l’enregistrement et la partition.'}</b> Vous pouvez proposer aux élèves une version corrigée : votre son, avec les notes, le rythme et les ornements de la partition.</p>
+  ${n?`<details><summary>Voir ${n>1?'ces endroits':'cet endroit'}</summary><ul>${L.slice(0,60).map(e=>`<li>Mesure ${esc(e.mes)} : ${esc(e.msg)}</li>`).join('')}</ul><p class="doux">À vérifier à l’oreille : l’app peut manquer un ornement très bref.</p></details>`:''}
+  <div class="ligne"><button id="ecC">Écouter la version corrigée</button><button data-cor="1">L’adopter pour les élèves</button></div><p class="doux">Sans action de votre part, les élèves gardent votre enregistrement.</p></div>`}
+function pageAir(){
+  const{air,ref}=cur,prof=reg.role==='prof',vide=ref&&ref.groupes.length<3;
+  app.innerHTML=`<button id="ret">← Tous les airs</button><h2 style="margin-top:14px">${esc(air.titre)}</h2>${air.genre?`<p class="doux">${esc(air.genre)}</p>`:''}
+  <section class="carte"><h3>Référence du professeur</h3>${ref?`${ref.cornemuse?'<p class="avert">Cet enregistrement semble fait à la cornemuse (une octave au-dessus du practice). L’analyse n’est prévue que pour le practice.</p>':''}${cur.rate?'<p class="avert">La partition et l’enregistrement ne correspondent pas (trop peu de notes retrouvées). La portée montre seulement les notes entendues.</p>':''}${prof&&ref.cale!=null?`<p>${cur.parties?.length>1?`<label class="champ"><span>Partie de la partition</span><select id="partie">${cur.parties.map(x=>`<option value="${esc(x.id)}" ${x.id===cur.partie.id?'selected':''}>${esc(x.nom)} (${x.notes-x.orn} notes)</option>`).join('')}</select></label>`:''}Partition calée sur ${air.synth?'le son de synthèse':'l’enregistrement'} : <b>${ref.cale} %</b> des notes retrouvées.</p>${ref.ecarts.length?`<details><summary>${ref.ecarts.length} écart${ref.ecarts.length>1?'s':''} de notes entre la partition et l’enregistrement</summary><ul>${ref.ecarts.slice(0,40).map(e=>`<li>Mesure ${e.mes} : ${esc(e.msg)}</li>`).join('')}</ul></details>`:''}${(n=>n?`<p class="doux">${n} ornement${n>1?'s':''} de la partition n’${n>1?'ont':'a'} pas été entendu${n>1?'s':''} clairement par l’app dans cette référence : l’élève n’y sera pas pénalisé.</p>`:'')(ref.groupes.filter(g=>g.flou?.includes('orn')).length)}`:''}${cur.mixte?.length?`<p class="avert">La partition mélange ${esc(cur.mixte.join(' et '))} naturel et bémol. L’app ne distingue pas les deux : une confusion entre eux ne sera pas signalée.</p>`:''}${prof&&cur.naturel?'<p class="avert">La partition indique Ré♭ ou Sol♭, mais l’enregistrement les joue naturels. L’élève sera comparé à l’enregistrement.</p>':''}${vide?'<p class="avert">Très peu de notes ont été reconnues. Vérifiez que l’enregistrement est bien fait au practice, sans bourdon ni bruit de fond.</p>':''}
+   ${prof&&ref.cale!=null&&!air.synth?proposition():''}
+   <div class="ligne barre${bandeau()?' libre':''}"><button class="p" id="ecR">Écouter</button><label><span class="gd">Vitesse</span><select id="vit" aria-label="Vitesse"><option value=".5">50 %</option><option value=".75">75 %</option><option value="1" selected>100 %</option></select></label>${cur.temps?'<label><input type="checkbox" id="metro"> Métronome</label>':''}</div><div id="pR" style="margin-top:8px"></div><div class="ligne options" style="margin-top:8px"><div class="choix" role="group" aria-label="Affichage de la partition"><button data-vue="bandeau" aria-pressed="${bandeau()}">Bandeau</button><button data-vue="page" aria-pressed="${!bandeau()}">Page</button></div><label><input type="checkbox" id="suivre" ${reg.fixe?'':'checked'}> Défilement</label><span class="doux">Touchez une note pour démarrer à cet endroit.</span></div>`:'<p>Pas encore d’enregistrement de référence.</p>'}
+   ${prof?`${cur.xml?'':`<label class="champ"><span>Armure</span><select id="arm">${[[3,'3 bémols (Ré et Sol naturels)'],[4,'4 bémols (Ré♭)'],[5,'5 bémols (Ré♭ et Sol♭)']].map(([k,t])=>`<option value="${k}" ${k===(air.armure||3)?'selected':''}>${t}</option>`).join('')}</select></label>`}${ref&&ref.cale==null?`<label class="champ"><span>Durée maximale d’une note d’ornement : <output id="sO">${air.seuil||SEUIL}</output> ms</span><input type="range" id="sS" min="25" max="120" step="5" value="${air.seuil||SEUIL}"></label><p class="doux">Vérifiez la portée. Si des ornements apparaissent comme de grosses notes, augmentez ; si des notes courtes de l’air deviennent des ornements, diminuez.</p>`:''}
+   <h3 style="margin-top:18px">${ref?'Remplacer la référence':'Enregistrer la référence'}</h3><p class="doux">Au practice, dans une pièce calme, micro à 30 cm environ.</p>${blocMicro('mR','Enregistrer')}<div class="ligne" style="margin-top:10px"><button id="iR">Importer un fichier audio</button><button id="xA">Exporter cet air</button><button class="danger" id="dA">Supprimer cet air</button></div>`:''}</section>
+  ${ref&&!prof?`<section class="carte"><h3>À vous de jouer</h3><label class="champ"><span>Votre nom</span><input type="text" id="nom" value="${esc(reg.nom)}" maxlength="40"></label>${blocMicro('mE','S’enregistrer')}
+   <p><label><input type="checkbox" id="casque"> Entendre la référence en jouant (casque obligatoire)</label></p><button id="iE">Importer un fichier audio</button><p class="doux">Vous pouvez jouer plus lentement que le professeur, ou seulement un passage.</p></section>`:''}
+  <section class="carte"><h3>Partition</h3>${cur.pdf?'<iframe id="pdf" title="Partition PDF" style="width:100%;height:70vh;border:1px solid var(--trait)"></iframe><p><a class="bouton" id="pdfL" target="_blank" style="color:inherit;text-decoration:none">Ouvrir le PDF</a></p>':'<p class="doux">Aucune partition PDF jointe à cet air.</p>'}
+  ${prof?`<div class="ligne" style="margin-top:10px"><button id="iP">${cur.pdf?'Remplacer le PDF':'Joindre un PDF'}</button><button id="iX">${cur.xml?'Remplacer la partition MusicXML':'Importer une partition MusicXML'}</button>${cur.xml?'<button id="sX">Retirer la partition MusicXML</button>':''}</div><p class="doux">Le MusicXML (MuseScore : Fichier, Exporter) donne les notes et les ornements exacts. L’app le cale sur l’enregistrement du professeur, qui donne le son et le rythme. Sans enregistrement, elle joue un son de synthèse en attendant. Le PDF est seulement affiché.</p>`:''}</section>
+  <div id="res"></div><section class="carte" id="hist"></section>`;
+  if(cur.pdf){$('#pdfL').href=cur.pdf;if(innerWidth>700)$('#pdf').src=cur.pdf}
+  if($('#partie'))$('#partie').onchange=async e=>{try{const id=e.target.value;if(air.synth){const p=lirePartition(await(await FS.lire(air.id+'/partition.musicxml')).text(),true,id);reglerGamme(p.cle,p.reb,p.solb);await FS.ecrire(air.id+'/reference.wav',wav(synthese(enSequence(p.notes,air.tempo||p.tempo))))}
+    await majAir({partie:id});ouvrir(air.id)}catch(x){dire('Changement impossible : '+x.message)}};
+  if($('#ecC'))$('#ecC').onclick=e=>bascule(e.target,()=>{const z=$('#pR'),k=cur.essai??=(()=>{const c=corriger(cur.x,cur.ref);return c&&{url:URL.createObjectURL(wav(c.x)),G:c.groupes}})();
+    if(!k){dire('La version corrigée n’a pas pu être préparée.');return setTimeout(stop,0)}
+    const G=cur.ref.groupes,C=k.G,vers=t=>{let q=C.findIndex(g=>g.t0>t);q=q<0?C.length-1:Math.max(0,q-1);return G[q].t0+(G[q].t1-G[q].t0)*Math.max(0,Math.min(1,(t-C[q].t0)/(C[q].t1-C[q].t0)))};
+    z.debut();return jouer(k.url,0,1e9,{vitesse:+$('#vit').value,cur:t=>z.curseur(vers(t))})});
+  $$('[data-cor]').forEach(b=>b.onclick=async()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');try{await majAir({corrige:!!b.dataset.cor});ouvrir(air.id)}catch(x){dire('Écriture impossible : '+x.message)}});
+  if($('#arm'))$('#arm').onchange=async e=>{try{await majAir({armure:+e.target.value});ouvrir(air.id)}catch(x){dire('Écriture impossible : '+x.message)}};
+  if(prof){$('#iP').onclick=()=>choisirFichier('application/pdf',async f=>{try{if(await f.slice(0,5).text()!=='%PDF-')throw Error('ce n’est pas un PDF');await FS.ecrire(air.id+'/partition.pdf',new Blob([f],{type:'application/pdf'}));ouvrir(air.id)}catch(e){dire('PDF non enregistré : '+e.message)}});
+    $('#iX').onclick=()=>choisirFichier('.musicxml,.xml,.mxl',async f=>{try{const txt=await texteXml(f),p=lirePartition(txt),reel=ref&&!air.synth;await majAir({partie:p.partie.id});
+      if(!reel){const t=+prompt(`${p.nb} notes et ${p.orn} notes d’ornement lues. Tempo du son de synthèse, en noires par minute :`,p.tempo);if(!(t>=20&&t<=300))return;
+        reglerGamme(p.cle,p.reb,p.solb);await FS.ecrire(air.id+'/reference.wav',wav(synthese(enSequence(p.notes,t))));await majAir({synth:true,tempo:t})}
+      await FS.ecrire(air.id+'/partition.musicxml',new Blob([txt],{type:'application/xml'}));await ouvrir(air.id);
+      dire(`Partie « ${p.partie.nom} » : ${p.nb} notes et ${p.orn} notes d’ornement lues${p.hors?`, ${p.hors} hors de l’étendue du practice ignorées`:''}.`)}catch(e){dire('Partition illisible : '+e.message)}});
+    if($('#sX'))$('#sX').onclick=async()=>{if(!confirm('Retirer la partition MusicXML ? L’enregistrement est conservé.'))return;try{await FS.suppr(air.id+'/partition.musicxml');ouvrir(air.id)}catch(e){dire('Suppression impossible : '+e.message)}}}
+  $('#ret').onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');if(!cur.prise?.info.neuf||confirm('Votre prise n’est pas gardée. Quitter quand même ?'))accueil()};
+  if(ref){const z=$('#pR'),dep=(t=0)=>bascule($('#ecR'),()=>{z.debut();if(bandeau())z.scrollIntoView({block:'nearest',behavior:'smooth'});return jouer(cur.url,t,1e9,{vitesse:+$('#vit').value,cur:z.curseur,temps:cur.temps})});z.dessin=()=>portee(z,ref,null,q=>{stop();dep(Math.max(0,ref.groupes[q].t0-.05))});z.dessin();
+    $('#suivre').onchange=e=>{reg.fixe=!e.target.checked;garder()};$$('[data-vue]').forEach(b=>b.onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');stop();reg.vue=b.dataset.vue;garder();const y=scrollY;pageAir();if(cur.prise?.res)resultat();scrollTo(0,y)});$('#ecR').onclick=()=>dep()}
+  if(prof){const recu=async b=>{if(ref&&!air.synth&&!confirm('Remplacer la référence actuelle ?'))return;try{const x=await decoder(b);await FS.ecrire(air.id+'/reference.wav',wav(x));if(air.synth)await majAir({synth:false});ouvrir(air.id)}catch(e){dire('Enregistrement impossible : '+e.message)}};
+    brancherMicro('mR',recu);$('#iR').onclick=()=>choisirFichier('audio/*,video/mp4,video/webm,.m4a,.mp4',recu);
+    $('#xA').onclick=()=>exporter([air.id+'/air.json',air.id+'/reference.wav',air.id+'/partition.pdf',air.id+'/partition.musicxml'],air.id);
+    $('#dA').onclick=async()=>{if(!confirm(`Supprimer « ${air.titre} » et toutes ses prises ?`))return;try{for(const p of cur.f.filter(p=>p.startsWith(air.id+'/')))await FS.suppr(p)}catch(e){dire('Suppression incomplète : '+e.message)}accueil()};
+    if(ref&&$('#sS')){const s=$('#sS');s.oninput=()=>{$('#sO').value=s.value;ref.seuil=+s.value;ref.groupes=grouper(ref.ev,ref.seuil);stop();$('#pR').dessin()};s.onchange=async()=>{air.seuil=+s.value;const{id,...a}=air;try{await ecrireJson(id+'/air.json',a)}catch(e){dire('Écriture impossible : '+e.message)}if(cur.prise)rafraichir()}}
+  }else if(ref){const nom=$('#nom');nom.onchange=()=>{reg.nom=nom.value.trim();garder()};
+    const recu=b=>prise(b,{membre:reg.nom||'Sans nom',date:new Date().toISOString(),neuf:true});
+    brancherMicro('mE',recu,()=>$('#casque').checked?cur.url:null);$('#iE').onclick=()=>choisirFichier('audio/*,video/mp4,video/webm,.m4a,.mp4',recu)}
+  historique();
+}
+async function prise(blob,info){
+  const c=cur,z=$('#res');z.innerHTML='<section class="carte"><p>Analyse en cours…</p></section>';z.scrollIntoView({behavior:'smooth'});
+  try{const x=await decoder(blob);if(c!==cur)return;const w=info.neuf?wav(x):blob;if(cur.prise)URL.revokeObjectURL(cur.prise.url);cur.prise={x,wav:w,url:URL.createObjectURL(w),info};await calcul();if(c===cur)resultat()}
+  catch(e){z.innerHTML='';dire('Analyse impossible : '+e.message)}
+}
+async function calcul(){cur.prise.res=await analyserPrise(cur.ref,cur.prise.x,{niveau:reg.niveau,lang:reg.lang,la:cur.prise.info.neuf?reg.la:0})}
+async function rafraichir(){const p=cur.prise;pageAir();if(p){await calcul();resultat()}}
+function resultat(){
+  stop();const{ref,prise:p}=cur,r=p.res,z=$('#res');
+  if(r.cornemuse){z.innerHTML='<section class="carte"><h3>Enregistrement à la cornemuse</h3><p>Le son est une octave au-dessus du practice. Refaites la prise au practice.</p></section>';return}
+  if(!r.scores||r.notes.filter(n=>n.etat==='ok').length<2){z.innerHTML='<section class="carte"><h3>Air non reconnu</h3><p>Trop peu de notes correspondent à la référence. Rapprochez le micro, évitez le bruit de fond et vérifiez l’air choisi.</p></section>';return}
+  const mr=ref.ev.modele,me=r.ev.modele,fauxDeg=mr&&me?[3,6].filter(k=>mr.nb[k]>=8&&me.nb[k]>=8&&Math.abs(me.haut[k]-mr.haut[k])>50):[];
+  const cpt=t=>r.erreurs.filter(e=>e.type===t).length,sc=(t,n)=>`<div style="--c:${COUL[t]}"><b>${r.scores[t]==null?'–':r.scores[t]+' %'}</b>${n}</div>`,[a,b]=r.couvert,tot=ref.groupes.length;
+  const bilan=r.erreurs.length?['note','orn','rythme'].map(t=>[t,cpt(t)]).sort((a,b)=>b[1]-a[1])[0][0]:'';
+  z.innerHTML=`<section class="carte"><h3>${p.info.neuf?'Votre prise':'Prise de '+esc(p.info.membre)+', '+new Date(p.info.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</h3>
+  <div class="scores">${sc('note','Notes justes')}${sc('rythme','Rythme')}${sc('orn','Ornements')}</div>
+  <p>${bilan?`À travailler en priorité : <b>${{note:'les notes',orn:'les ornements',rythme:'le rythme'}[bilan]}</b>. `:'<b>Aucune erreur détectée, bravo.</b> '}Tempo : ${r.tempo} % de celui de la référence${r.derive?`, et il ${r.derive} en cours de route`:''}.${b-a+1<tot?` Passage joué : notes ${a+1} à ${b+1} sur ${tot}.`:''}</p>
+  ${fauxDeg.map(k=>`<p class="avert"><b>${NOMS[reg.lang][k]}</b> : le vôtre est environ un demi-ton trop ${me.haut[k]>mr.haut[k]?'haut':'bas'} par rapport au professeur. Vérifiez le doigté de cette note.</p>`).join('')}
+  <div class="ligne"><button id="ecM">Écouter la prise</button>${p.info.neuf?'<button class="p" id="gar">Garder cette prise</button>':''}<button id="exP">Exporter la prise</button></div>
+  <div id="pM" style="margin-top:14px"></div>
+  <p class="doux">Portée : les notes du professeur. Croix rouge : note jouée à la place. Barre grise : durée attendue ; barre du dessous : la vôtre, ramenée à votre tempo.</p>
+  ${r.erreurs.length?`<div class="ligne" id="fil">${[['','Tout',r.erreurs.length],['note','Notes',cpt('note')],['rythme','Rythme',cpt('rythme')],['orn','Ornements',cpt('orn')]].map(([k,t,n])=>`<button class="filtre" data-f="${k}" aria-pressed="${!k}">${t} (${n})</button>`).join('')}</div><ul class="erreurs">${r.erreurs.map((e,i)=>`<li data-g="${e.g}" data-t="${e.type}"><span class="tag t-${e.type}">${LETTRE[e.type]}</span><span><b>${esc(e.msg)}</b><br><span class="doux">Note ${e.g+1}. ${esc(e.aide)}</span></span><button class="ec" data-i="${i}">Comparer</button></li>`).join('')}</ul>`:''}</section>`;
+  const pm=$('#pM'),marque=(q,def)=>{$$('.sel',z).forEach(e=>e.classList.remove('sel'));$(`g.n[data-g="${q}"]`,pm)?.classList.add('sel');if(!def)pm.aller(q);const l=$$(`.erreurs li[data-g="${q}"]`,z);l.forEach(e=>e.classList.add('sel'));if(def)l.find(e=>!e.hidden)?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  portee(pm,ref,r,q=>{marque(q,true)});
+  // temps élève -> temps professeur, pour le curseur
+  const an=r.notes.map((n,q)=>n.main?[n.debut,ref.groupes[q].t0]:null).filter(Boolean);
+  const versRef=t=>{let i=an.findIndex(p=>p[0]>t);if(i<0)i=an.length-1;if(i<1)i=1;const A=an[i-1],B=an[i];return A[1]+(B[1]-A[1])*(t-A[0])/(B[0]-A[0]||1)};
+  const curM=t=>pm.curseur(versRef(t));
+  if(r.erreurs[0])pm.aller(r.erreurs[0].g);
+  $('#ecM').onclick=e=>bascule(e.target,()=>{pm.debut();return jouer(p.url,0,1e9,{cur:curM})});
+  $$('.ec',z).forEach(bt=>bt.onclick=()=>{const q=r.erreurs[bt.dataset.i].g;marque(q);let i=Math.max(a,q-1),j=Math.min(b,q+1);while(i>a&&!r.notes[i].main)i--;while(j<b&&!r.notes[j].main)j++;
+    const n1=r.notes[i],n2=r.notes[j],G=ref.groupes;
+    bascule(bt,async()=>{const jeton=stopJeton=Symbol();pm.debut();dire('Professeur');await jouer(cur.url,Math.max(0,G[i].t0-.05),G[j].t1,{cur:pm.curseur});if(stopJeton!==jeton)return;
+      await new Promise(z=>setTimeout(z,350));if(stopJeton!==jeton||!n1.main)return;pm.debut();dire('Vous');bt.dataset.lit='Comparer';const l=jouer(p.url,Math.max(0,n1.debut-.05),(n2.main||n1.main).t1,{cur:curM});bt.textContent='Arrêter';await l})});
+  $$('.filtre',z).forEach(f=>f.onclick=()=>{$$('.filtre',z).forEach(o=>o.setAttribute('aria-pressed',o===f));$$('.erreurs li',z).forEach(l=>l.hidden=!!f.dataset.f&&l.dataset.t!==f.dataset.f);$$('.erreurs li',z).forEach(l=>l.style.display=l.hidden?'none':'')});
+  const noms=()=>{const d=p.info.date.replace(/[:.]/g,'-').slice(0,19);return p.info.base||(p.info.base=`${cur.air.id}/prises/${slug(p.info.membre)}__${d}`)};
+  const sauver=async()=>{const base=noms();await FS.ecrire(base+'.wav',p.wav);await ecrireJson(base+'.json',{membre:p.info.membre,date:p.info.date,scores:r.scores,tempo:r.tempo,erreurs:r.erreurs.length,niveau:reg.niveau});p.info.neuf=false;cur.f=await FS.liste();$('#gar')?.remove();historique()};
+  if($('#gar'))$('#gar').onclick=async()=>{if(p.info.membre==='Sans nom'&&reg.nom)p.info.membre=reg.nom;try{await sauver();dire('Prise enregistrée.')}catch(e){dire('Écriture impossible : '+e.message)}};
+  $('#exP').onclick=async()=>{try{if(p.info.neuf)await sauver();exporter([noms()+'.wav',noms()+'.json'],slug(p.info.membre)+'-'+cur.air.id)}catch(e){dire('Export impossible : '+e.message)}};
+}
+let stopJeton=null; // toute action de l'utilisateur interrompt l'enchaînement professeur puis élève
+document.addEventListener('click',()=>{stopJeton=null},true);
+async function historique(){
+  const c=cur,h=$('#hist'),pre=c.air.id+'/prises/',L=[];
+  for(const p of c.f.filter(p=>p.startsWith(pre)&&p.endsWith('.json')))try{L.push({...await lireJson(p),base:p.slice(0,-5)})}catch(e){}
+  if(c!==cur||!h.isConnected)return;L.sort((a,b)=>b.date.localeCompare(a.date));const v=x=>x==null?'–':esc(x)+' %';
+  h.innerHTML=`<h3>Prises enregistrées</h3>${L.length?`<div class="defil"><table class="prises"><tr><th>Membre</th><th>Date</th><th>Notes</th><th>Rythme</th><th>Orn.</th><th></th></tr>${L.map((p,i)=>`<tr><td>${esc(p.membre)}</td><td>${new Date(p.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'})}</td><td data-l="Notes">${v(p.scores?.note)}</td><td data-l="Rythme">${v(p.scores?.rythme)}</td><td data-l="Orn.">${v(p.scores?.orn)}</td><td><div class="ligne"><button data-o="${i}">Ouvrir</button><button class="danger" data-s="${i}">Supprimer</button></div></td></tr>`).join('')}</table></div>`:'<p class="doux">Aucune prise pour cet air.</p>'}`;
+  $$('[data-o]',h).forEach(b=>b.onclick=async()=>{const p=L[b.dataset.o];if(!cur.ref)return dire('Il manque la référence.');try{prise(await FS.lire(p.base+'.wav'),{...p,neuf:false})}catch(e){dire('Prise illisible : '+e.message)}});
+  $$('[data-s]',h).forEach(b=>b.onclick=async()=>{const p=L[b.dataset.s];if(!confirm(`Supprimer la prise de ${p.membre} ?`))return;try{await FS.suppr(p.base+'.json');await FS.suppr(p.base+'.wav')}catch(e){dire('Suppression incomplète : '+e.message)}c.f=await FS.liste();historique()});
+}
+const b64=b=>new Promise((ok,ko)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b)});
+async function exporter(ps,nom){try{const o={format:'pupitre-cornemuse',fichiers:{}};for(const p of ps)if(p.endsWith('.json')||(await FS.liste()).includes(p))o.fichiers[p]=await b64(await FS.lire(p));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)]));a.download=nom+'.pupitre';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}catch(e){dire('Export impossible : '+e.message)}}
+async function importer(f){try{const o=JSON.parse(await f.text());if(o.format!=='pupitre-cornemuse')throw Error('ce n’est pas un fichier du pupitre');
+  const l=Object.entries(o.fichiers).filter(([p,d])=>/^[a-z0-9-]+\/(air\.json|reference\.wav|partition\.pdf|partition\.musicxml|prises\/[A-Za-z0-9_-]+\.(json|wav))$/.test(p)&&String(d).startsWith('data:')),ex=await FS.liste();
+  if(l.some(([p])=>ex.includes(p))&&!confirm('Certains éléments existent déjà. Les remplacer ?'))return;
+  for(const[p,d]of l){const bin=atob(d.split(',')[1]);await FS.ecrire(p,new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:p.endsWith('wav')?'audio/wav':p.endsWith('pdf')?'application/pdf':p.endsWith('xml')?'application/xml':'application/json'}))}
+  dire('Import terminé.');accueil()}catch(e){dire('Import impossible : '+e.message)}}
+
+/* ===== PARTITION MusicXML ===== */
+async function texteXml(f){
+  const b=new Uint8Array(await f.arrayBuffer());if(b[0]!==80||b[1]!==75)return new TextDecoder(b[0]===255?'utf-16le':b[0]===254?'utf-16be':'utf-8').decode(b);
+  const d=new DataView(b.buffer);let e=b.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('archive .mxl abîmée');
+  let o=d.getUint32(e+16,true);for(let i=d.getUint16(e+10,true);i>0;i--){const m=d.getUint16(o+10,true),t=d.getUint32(o+20,true),n=d.getUint16(o+28,true),nom=new TextDecoder().decode(b.subarray(o+46,o+46+n)),l=d.getUint32(o+42,true);
+    if(/\.(musicxml|xml)$/i.test(nom)&&!/^META-INF/i.test(nom)){const s=l+30+d.getUint16(l+26,true)+d.getUint16(l+28,true),z=b.subarray(s,s+t);return m?new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(z)}
+    o+=46+n+d.getUint16(o+30,true)+d.getUint16(o+32,true)}
+  throw Error('aucune partition dans l’archive')}
+function partiesDe(doc){
+  const noms={};for(const e of $$('score-part',doc))noms[e.getAttribute('id')]=e.querySelector('part-name')?.textContent.trim()||e.getAttribute('id');
+  return $$('score-partwise > part',doc).map(e=>({id:e.getAttribute('id'),nom:noms[e.getAttribute('id')]||e.getAttribute('id'),notes:e.querySelectorAll('pitch').length,orn:e.querySelectorAll('grace').length})).filter(x=>x.notes)}
+function partieParDefaut(L){const pib=L.filter(x=>/pib|cornemuse|bagpipe|\bpipe|biniou|practice|chanter/i.test(x.nom)&&!/bourdon|drone/i.test(x.nom));
+  return pib[0]||L.find(x=>x.orn)||L[0]}
+function lirePartition(txt,reprises=true,partie=null){
+  const doc=new DOMParser().parseFromString(txt,'application/xml');if($('parsererror',doc)||!$('score-partwise',doc))throw Error('format MusicXML « partwise » attendu');
+  const val=(e,s)=>e.querySelector(s)?.textContent.trim(),parties=partiesDe(doc),choisie=parties.find(x=>x.id===partie)||partieParDefaut(parties);if(!choisie)throw Error('aucune note');
+  const part=$$('score-partwise > part',doc).find(e=>e.getAttribute('id')===choisie.id),mes=[...part.children].filter(e=>e.tagName==='measure');
+  const deg=e=>7*+val(e,'pitch > octave')+'CDEFGAB'.indexOf(val(e,'pitch > step')),tous=mes.flatMap(m=>$$('note',m)).filter(e=>$('pitch',e)).map(deg);if(!tous.length)throw Error('aucune note');
+  // écriture bretonne : du La♭4 au Si♭5 ; écossaise : du Sol4 au La5
+  // l'octave écrite varie selon les logiciels : on prend celle qui tombe dans l'étendue du practice
+  const fif=+(val(part,'key > fifths')||0),dehors=b=>tous.filter(d=>d<b||d>b+8).length,cad=B=>[0,-7,7,-14,14].map(o=>[dehors(B+o),B+o]).reduce((x,y)=>y[0]<x[0]?y:x);
+  const cb=cad(33),ce=cad(32),bret=fif<0||cb[0]<ce[0],base=bret?cb[1]:ce[1];
+  let div=1,tempo=+($('sound[tempo]',doc)?.getAttribute('tempo')||val(doc,'metronome > per-minute')||0),voix=null,hors=0,cpt=0;
+  const mesure=[+(val(doc,'time > beats')||0),+(val(doc,'time > beat-type')||4)];
+  const alt={D:[0,0],G:[0,0]};for(const e of mes.flatMap(m=>$$('note',m)))if($('pitch',e)){const s=val(e,'pitch > step');if(alt[s])alt[s][+(val(e,'pitch > alter')||0)<0?1:0]++}
+  const cle=Math.max(3,Math.min(5,-fif)),reb=bret&&alt.D[1]>alt.D[0],solb=bret&&alt.G[1]>alt.G[0],mixte=bret?[['Ré',alt.D],['Sol',alt.G]].filter(([,a])=>a[0]&&a[1]).map(a=>a[0]):[];
+  const M=mes.map(m=>{const R={n:[],deb:false,fin:0,volta:null,num:m.getAttribute('number')};for(const e of m.children){
+    if(e.tagName==='attributes')div=+(val(e,'divisions')||div);
+    if(e.tagName==='barline'){const q=$('repeat',e);if(q?.getAttribute('direction')==='forward')R.deb=true;if(q?.getAttribute('direction')==='backward')R.fin=+(q.getAttribute('times')||2);const v=$('ending',e);if(v?.getAttribute('type')==='start')R.volta=v.getAttribute('number').split(/[ ,]+/).map(Number)}
+    if(e.tagName!=='note'||$('chord',e))continue;const vx=val(e,'voice')||'1';voix??=vx;if(vx!==voix)continue;
+    const grace=!!$('grace',e),d=grace?0:+(val(e,'duration')||0)/div;if($('rest',e)){R.n.push({n:-1,d,type:val(e,'type'),pts:$$('dot',e).length});continue}
+    const k=$('pitch',e)?deg(e)-base:-9;if(k<0||k>8){hors++;if(!grace)R.n.push({n:-1,d});continue}
+    R.n.push({n:k,d,grace,lie:!!$('tie[type="stop"]',e),type:val(e,'type'),pts:$$('dot',e).length,trio:$('time-modification',e)?+val(e,'time-modification > actual-notes'):0})}
+    let pos=0;for(const x of R.n){x.pos=pos;pos+=x.d}return R});
+  // reprises et première / deuxième fois
+  const notes=[];let i=0,deb=0,tour=1,garde=0;while(i<M.length&&garde++<5000){const m=M[i];if(m.deb&&i!==deb){deb=i;tour=1}
+    if(m.volta&&!m.volta.includes(reprises?tour:Math.max(...M.filter(z=>z.volta).flatMap(z=>z.volta)))){let j=i+1;while(j<M.length&&!M[j].volta&&!M[j-1].fin)j++;i=j;continue}
+    cpt++;notes.push(...m.n.map(x=>({...x,mes:cpt,num:m.num})));if(reprises&&m.fin&&tour<m.fin){tour++;i=deb}else{if(m.fin){deb=i+1;tour=1}i++}}
+  if(!notes.some(x=>x.n>=0&&!x.grace))throw Error('aucune note jouable au practice');
+  return{notes,hors,parties,partie:choisie,mesure,cle,reb,solb,mixte,tempo:Math.round(tempo)||80,nb:notes.filter(x=>x.n>=0&&!x.grace&&!x.lie).length,orn:notes.filter(x=>x.grace).length}}
+// Les gracenotes (28 ms) sont prises sur la note qui suit : elles tombent sur le temps
+function enSequence(notes,tempo){const s=[];let g=0;for(const x of notes){if(x.grace){s.push([x.n,28]);g+=28;continue}
+  const ms=x.d*60000/tempo,p=s[s.length-1];if(x.lie&&p&&p[0]===x.n&&!g)p[1]+=ms;else s.push([x.n,Math.max(65,ms-g)]);g=0}return s}
+
+/* ===== EXEMPLE ===== */
+const EX_REF=[[1,500],[7,26],[2,500],[7,26],[2,32],[4,26],[2,450],[7,26],[3,250],[7,26],[4,250],[0,32],[4,26],[3,32],[4,700],[7,26],[5,500],[5+1,26],[5,450],[7,26],[6,300],[8,500],[7,300],[5,500],[0,32],[4,26],[0,32],[5,26],[1,600],[7,26],[3,300],[7,26],[3,32],[4,26],[3,450],[4,250],[7,26],[2,500],[7,26],[1,32],[0,30],[1,32],[0,30],[1,900]];
+const EX_ELEVE=[[1,560],[7,28],[2,560],[2,560],[7,28],[3,280],[7,28],[4,290],[0,36],[4,32],[3,34],[4,780],[7,28],[5,560],[6,28],[5,500],[7,28],[6,340],[8,900],[7,330],[4,560],[0,75],[4,70],[0,100],[5,70],[1,660],[7,28],[3,330],[7,28],[3,33],[4,31],[3,500],[4,280],[7,28],[2,560],[7,28],[1,33],[0,32],[1,33],[0,32],[1,1000]];
+async function exemple(){try{await ecrireJson('exemple/air.json',{titre:'Exemple : exercice de démonstration',genre:'Sons de synthèse, prise d’élève avec erreurs volontaires',seuil:SEUIL});await FS.ecrire('exemple/reference.wav',wav(synthese(EX_REF)));
+  await ouvrir('exemple');await prise(wav(synthese(EX_ELEVE,232)),{membre:'Élève exemple',date:new Date().toISOString(),neuf:true})}catch(e){dire('Exemple indisponible : '+e.message)}}
+
+let larg0=innerWidth;addEventListener('resize',()=>{if(innerWidth===larg0||(bandeau()&&$('#pR.bandeau'))||enreg||!cur?.ref)return;larg0=innerWidth;clearTimeout(window._rz);window._rz=setTimeout(()=>{stop();pageAir();cur.prise?.res&&resultat()},250)});
+addEventListener('beforeunload',e=>{if(enreg||cur?.prise?.info.neuf)e.preventDefault()});
+(async()=>{majRole();if(peutDossier)try{const h=await db('divers','readonly',s=>s.get('dossier'));if(h){if(await h.queryPermission({mode:'readwrite'})==='granted')FS=Dossier(h);else attenteDossier=h}}catch(e){}accueil()})();
+</script>
+</body>
+</html>
