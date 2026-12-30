@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Pibmaster",
+  "short_name": "Pibmaster",
+  "description": "Travailler les airs au practice et la régularité du souffle à la cornemuse",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f4",
+  "theme_color": "#14533f",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

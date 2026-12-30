@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14533f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pibmaster">
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
 <title>Pibmaster – Bagad de Nantes</title>
 <style>
 :root{color-scheme:light;--fond:#f3f5f4;--carte:#fff;--encre:#17211f;--doux:#5a6864;--trait:#d5dcd9;--accent:#14533f;--accent2:#e3eee9;
---note:#b3261e;--rythme:#a35200;--orn:#5b3fa8;--ok:#1d7a4c}
+--note:#b3261e;--rythme:#a35200;--orn:#5b3fa8;--ok:#1d7a4c;--haut:#b3261e;--bas:#1f5fa8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--accent);color:#fff}
@@ -53,6 +55,10 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 8px 
 .defil{overflow-x:auto}
 #msg{position:fixed;width:max-content;left:50%;bottom:20px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:11px 18px;border-radius:6px;max-width:92vw;display:none;z-index:9}
 dialog{border:1px solid var(--trait);border-radius:8px;padding:22px;max-width:560px;width:94vw;color:inherit}dialog::backdrop{background:#0007}
+.causes{padding-left:22px;margin:6px 0 12px}.causes li{margin:0 0 12px;max-width:72ch}.pt{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px}.cadre{position:relative}.ech span{position:absolute;left:0;transform:translateY(-50%);background:#ffffffd9;font-size:.75rem;color:var(--doux);padding:0 3px;z-index:1;pointer-events:none}#sB{cursor:pointer}#sB svg{display:block}#sL{font-variant-numeric:tabular-nums}
+.plein{position:fixed;inset:0;z-index:20;background:var(--carte);display:flex;flex-direction:column}
+.plein .peB{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;overflow-x:auto;padding:5px 8px;border-bottom:1px solid var(--trait);background:var(--fond);scrollbar-width:none}.plein .peB>*{flex:none;margin:0!important}.plein .peB .ligne{flex-wrap:nowrap;position:static;padding:0;background:none}.plein .peB label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.plein .peB input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}.plein .peB .doux:not(.temps):not(#sL),.plein .peB .direct{display:none}.suivi g.joue rect.z{fill:transparent!important}.suivi .curseur{opacity:.55}.plein .rec{flex:none;min-height:42px;white-space:nowrap}.plein .vu{flex:none;width:60px}
+.plein .peV{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 8px}.plein .peV>*{margin:0!important;position:static!important;border:0!important}.plein .peV #pR,.plein .peV #pM{position:relative!important}.plein .cadre{position:relative!important}.plein .peT{padding:4px 10px;margin:0;max-width:none;background:#fff4dc;font-size:.93rem}@media(orientation:landscape){.plein .peT{display:none}}.enr .plein .peB>:not(#peX):not(#mE){display:none}body.fige{overflow:hidden}.plein #peR,.plein #peS{display:none}
 .avert{background:#fff4dc;border:1px solid #e3c274;border-radius:6px;padding:10px 14px}
 .rouleau{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}.portee .rouleau svg{width:auto;max-width:none;touch-action:pan-x pan-y}
 .barre.libre{position:static}.barre label,.options label{display:inline-flex;align-items:center;gap:6px;min-height:42px}.barre input,.options input{width:20px;height:20px;accent-color:var(--accent)}
@@ -70,7 +76,7 @@ header>div{padding:8px 10px;gap:8px;flex-wrap:nowrap}header h1{flex:1 1 0;font-s
 </head>
 <body>
 <header><div>
-<h1>Pibmaster<small>Bagad de Nantes, travail au practice</small></h1>
+<h1>Pibmaster<small>Bagad de Nantes, pupitre cornemuse</small></h1>
 <div class="role" role="group" aria-label="Rôle"><button data-role="eleve">Élève</button><button data-role="prof">Professeur</button></div>
 <button class="reg" id="btnReg" aria-label="Réglages"><span aria-hidden="true">⚙</span><span class="gd">Réglages</span></button>
 </div></header>
@@ -472,6 +478,153 @@ function synthese(seq,la=236,bruit=.004){
   for(let k=0;k<x.length;k++){g=(g*16807)%2147483647;x[k]+=(g/1073741823-1)*bruit}
   return x;
 }
+/* ===== SOUFFLE : stabilité du chanter à la cornemuse =====
+   Hauteur précise de chaque note tenue (harmoniques de 900 à 4800 Hz, où bourdons et métronome gênent peu),
+   écart de chaque instant à la hauteur habituelle de la même note, hauteur des bourdons comme second témoin de la pression. */
+// degrés du chanter : cents depuis le Si♭ grave en gamme juste, demi-largeur de recherche, main (g : gauche, à partir du Fa)
+const CORN=[{n:0,c:-204,l:55,m:'d'},{n:1,c:0,l:50,m:'d'},{n:2,c:204,l:50,m:'d'},{n:3,c:316,l:34,m:'d',b:1},{n:3,c:386,l:34,m:'d'},{n:4,c:498,l:50,m:'d'},{n:5,c:702,l:50,m:'g'},{n:6,c:814,l:32,m:'g',b:1},{n:6,c:884,l:38,m:'g'},{n:7,c:990,l:55,m:'g'},{n:8,c:1200,l:55,m:'g'}];
+const SN=2048,SW=1024,SH=256,NC=CORN.length;
+const fft2=(()=>{const co=new Float64Array(SN/2),si=new Float64Array(SN/2),rev=new Uint16Array(SN);for(let i=0;i<SN/2;i++){co[i]=Math.cos(2*Math.PI*i/SN);si[i]=-Math.sin(2*Math.PI*i/SN)}
+  for(let i=0,b=Math.log2(SN);i<SN;i++){let r=0;for(let k=0;k<b;k++)if(i>>k&1)r|=1<<(b-1-k);rev[i]=r}
+  return(re,im)=>{for(let i=0;i<SN;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+    for(let s=2;s<=SN;s<<=1){const d=s>>1,p=SN/s;for(let i=0;i<SN;i+=s)for(let k=0;k<d;k++){const a=i+k,b=a+d,c=co[k*p],w=si[k*p],x=re[b]*c-im[b]*w,y=re[b]*w+im[b]*c;re[b]=re[a]-x;im[b]=im[a]-y;re[a]+=x;im[a]+=y}}}})();
+const FEN2=Float32Array.from({length:SW},(_,i)=>.5-.5*Math.cos(2*Math.PI*(i+.5)/SW)),S0=Math.floor(850*SN/SR),S1=Math.ceil(4900*SN/SR),SB=S1-S0;
+// deux trames réelles par transformée
+async function spectres(x,progres){const n=Math.max(0,Math.floor((x.length-SW)/SH)+1),X=new Float32Array(n*SB),re=new Float64Array(SN),im=new Float64Array(SN);
+  for(let i=0;i<n;i+=2){re.fill(0);im.fill(0);for(let k=0;k<SW;k++){re[k]=x[i*SH+k]*FEN2[k];if(i+1<n)im[k]=x[(i+1)*SH+k]*FEN2[k]}fft2(re,im);
+    for(let q=0;q<SB;q++){const a=S0+q,b=SN-a,p=re[a]+re[b],r=im[a]-im[b],s=im[a]+im[b],t=re[b]-re[a];X[i*SB+q]=Math.hypot(p,r)/2;if(i+1<n)X[(i+1)*SB+q]=Math.hypot(s,t)/2}
+    if(i%1200===0){progres?.(i/n*.7);await new Promise(z=>setTimeout(z))}}
+  return{X,n}}
+// hauteur des bourdons : ténor (moitié du Si♭ grave), suivi par phase sur des tranches de 0,37 s
+async function bourdons(x,la,progres){const D=20,fs=SR/D,W=Math.round(.37*fs),P=Math.round(.186*fs),f0=la/2,out=[];
+  const pas=2*Math.PI*f0/SR,L=6*D,h=Float32Array.from({length:2*L+1},(_,i)=>{const t=(i-L)/D;return(t?Math.sin(Math.PI*t*.5)/(Math.PI*t):.5)*(.5+.5*Math.cos(Math.PI*(i-L)/L))/D}),n=Math.floor((x.length-2*L)/D),R=new Float32Array(Math.max(0,n)),I=new Float32Array(Math.max(0,n));
+  for(let i=0;i<n;i++){if(i%30000===0){progres?.(i/n);await new Promise(z=>setTimeout(z))}let a=0,b=0;const o=i*D;for(let k=0;k<=2*L;k++){const v=x[o+k]*h[k],q=pas*(o+k);a+=v*Math.cos(q);b-=v*Math.sin(q)}R[i]=a;I[i]=b}
+  // fréquence locale : maximum du spectre fin entre -8 et +8 Hz
+  for(let o=0;o+W<n;o+=P){let m=0,best=0,V=[];let e=0;for(let i=0;i<W;i++)e+=R[o+i]**2+I[o+i]**2;
+    for(let k=-32;k<=32;k++){let a=0,b=0;for(let i=0;i<W;i++){const w=.5-.5*Math.cos(2*Math.PI*(i+.5)/W),q=2*Math.PI*k*.25*i/fs,c=Math.cos(q),s=Math.sin(q);a+=w*(R[o+i]*c+I[o+i]*s);b+=w*(I[o+i]*c-R[o+i]*s)}const v=Math.hypot(a,b);V.push(v);if(v>m){m=v;best=k+32}}
+    let d=0;if(best>0&&best<64){const a=V[best-1],b=V[best],c=V[best+1],z=a-2*b+c;if(z)d=(a-c)/(2*z)}
+    out.push({t:((o+W/2)*D+L)/SR,c:1200*Math.log2((f0+(best-32+d)*.25)/f0),v:m,pur:m*m/(e*W*.375||1)})}
+  return out}
+function souffleAnalyse(tr,x,opt={}){
+  const{X,n}=tr,dt=SH/SR,mi=SW/2/SR,med=new Float32Array(SB),kHz=SN/SR;
+  // fond permanent (bourdons, salle) : médiane de chaque bande
+  {const v=[];for(let q=0;q<SB;q++){v.length=0;for(let i=0;i<n;i+=Math.max(1,n>>8))v.push(X[i*SB+q]);v.sort((a,b)=>a-b);med[q]=v[v.length>>1]}}
+  const nrj=new Float32Array(n);for(let i=0;i<n;i++){let s=0;for(let q=0;q<SB;q++)s+=X[i*SB+q]**2;nrj[i]=Math.sqrt(s)}
+  const ref=quant(nrj,.6);if(!(ref>0))return{erreur:'silence'};
+  // force d'une hauteur dans une trame : harmoniques, moins ce qui se trouve à mi-chemin (écarte l'octave)
+  const force=(i,f)=>{let s=0,k=0;const o=i*SB;for(let h=Math.max(1,Math.ceil(900/f));h*f<4700&&k<8;h++,k++){const p=h*f*kHz-S0,a=Math.floor(p),u=p-a;s+=Math.sqrt(Math.max(0,X[o+a]*(1-u)+X[o+a+1]*u-med[a]*.6))}
+    let m=0,j=0;for(let h=Math.max(1,Math.ceil(900/f));(h+.5)*f<4700&&j<7;h++,j++){const a=Math.round((h+.5)*f*kHz-S0);m+=Math.sqrt(Math.max(0,X[o+a]-med[a]*.6))}return(s/k-.8*m/(j||1))/Math.sqrt(nrj[i]||1)};
+  // Si♭ grave : la hauteur qui explique le mieux un échantillon de trames
+  const ech=[];for(let i=0;i<n;i+=Math.max(1,Math.floor(n/260)))if(nrj[i]>ref*.4)ech.push(i);
+  const cherche=o=>{let m=-1,la=0;for(let c=-100;c<=150;c+=8){const f=o*2**(c/1200);let s=0;for(const i of ech){let b=0;for(const d of CORN)b=Math.max(b,force(i,f*2**(d.c/1200)));s+=b}if(s>m){m=s;la=f}}return[la,m]};
+  // un practice sonne une octave plus bas : ses harmoniques s'expliquent mieux à partir de 233 Hz
+  const[la,fo]=cherche(466.16),practice=cherche(233.08)[1]/(fo||1e-9);
+  // trame -> force et hauteur de chaque degré, puis chemin le plus vraisemblable
+  const E=new Float32Array(n*NC),F=new Float32Array(n*NC);
+  for(let i=0;i<n;i++)if(nrj[i]>ref*.25)for(let k=0;k<NC;k++){const d=CORN[k];let m=-9,g=0;for(let c=-d.l;c<=d.l;c+=8){const v=force(i,la*2**((d.c+c)/1200));if(v>m){m=v;g=c}}E[i*NC+k]=m;F[i*NC+k]=d.c+g}
+  const J=.35,S=NC+1,C=new Float64Array(S),ret=new Uint8Array(n*S);
+  for(let i=0;i<n;i++){let b=0;for(let k=1;k<S;k++)if(C[k]>C[b])b=k;const mx=C[b]-J,mu=nrj[i]<=ref*.25,N=new Float64Array(S);for(let k=0;k<S;k++){const reste=C[k]>=mx;ret[i*S+k]=reste?k:b;N[k]=(reste?C[k]:mx)+(k===NC?(mu?.3:.06):mu?0:E[i*NC+k])}C.set(N)}
+  const et=new Uint8Array(n);{let k=0;for(let q=1;q<S;q++)if(C[q]>C[k])k=q;for(let i=n-1;i>=0;i--){et[i]=k;k=ret[i*S+k]}}
+  // hauteur fine : pics interpolés des harmoniques, médiane pondérée ; un harmonique trop proche d'un bourdon ne compte que s'il le domine
+  const fin=(i,f)=>{const L=[];for(let h=Math.max(1,Math.ceil(900/f));h*f<4800;h++){const p=Math.round(h*f*kHz)-S0,o=i*SB,l=Math.max(1,Math.min(4,Math.round(h*f*kHz*.02)));let q=p;for(let a=p-l;a<=p+l;a++)if(a>0&&a<SB-1&&X[o+a]>X[o+q])q=a;if(q<1||q>SB-2)continue;
+      const A=X[o+q-1],B=X[o+q],D=X[o+q+1];if(!(B>A&&B>D)||B<med[q]*2.2||B<nrj[i]*.02)continue;const a=Math.log(A+1e-9),b=Math.log(B+1e-9),c=Math.log(D+1e-9),d=(a-c)/(2*(a-2*b+c));L.push([(q+S0+d)/kHz/h,Math.sqrt(B)*Math.sqrt(h)])}
+    if(L.length<2)return 0;L.sort((a,b)=>a[0]-b[0]);const T=L.reduce((s,v)=>s+v[1],0);let s=0;for(const[v,w]of L){s+=w;if(s>=T/2){let N=0,W=0;for(const[u,z]of L)if(Math.abs(1200*Math.log2(u/v))<9){N+=u*z;W+=z}return W>T*.45?N/W:0}}return 0};
+  const notes=[];
+  for(let i=0;i<n;){let j=i;while(j<n&&et[j]===et[i])j++;const k=et[i];
+    if(k<NC){const t0=i*dt+mi,t1=j*dt+mi;const pts=[];if(j-i>=5)for(let q=i+2;q<j-2;q++){const f=fin(q,la*2**(F[q*NC+k]/1200));if(f){const c=1200*Math.log2(f/la);if(Math.abs(c-CORN[k].c)<75)pts.push([q*dt+mi,c])}}
+      notes.push({k,t0,t1,pts,c:pts.length>=3?mediane(pts.map(p=>p[1])):null})}
+    i=j}
+  return{la,practice,notes,duree:x.length/SR}}
+const ecartType=v=>{if(v.length<2)return 0;const m=mediane(v);return 1.4826*mediane(v.map(a=>Math.abs(a-m)))};
+
+const moy=v=>v.reduce((a,b)=>a+b,0)/(v.length||1);
+// écart net entre deux groupes d'instants, avec un indice de confiance calculé sur des tranches de 2 s
+function ecartGroupes(A,B){const bl=L=>{const m={};for(const p of L)(m[Math.floor(p[0]/2)]??=[]).push(p[1]);return Object.values(m).filter(v=>v.length>2).map(moy)},a=bl(A),b=bl(B);if(a.length<4||b.length<4)return null;
+  const v=x=>{const m=moy(x);return x.reduce((s,q)=>s+(q-m)**2,0)/(x.length-1)/x.length},d=moy(a)-moy(b);return{d,z:Math.abs(d)/Math.sqrt(v(a)+v(b)+.02)}}
+/* bilan : points = [instant, écart en cents à la hauteur habituelle de cette note] */
+function souffleBilan(r,B,gamme,o={}){
+  const N=r.notes.filter(n=>n.c!=null&&n.t1-n.t0>.075);
+  if(N.reduce((s,n)=>s+n.t1-n.t0,0)<(o.min||8))return{erreur:'trop peu de notes reconnues'};
+  // le morceau proprement dit : on écarte la mise en route et l'arrêt de la poche
+  const h0=[];for(let k=0;k<NC;k++)h0[k]=mediane(N.filter(n=>n.k===k).map(n=>n.c));
+  const bon=n=>Math.abs(n.c-h0[n.k])<30,plein=(a,b)=>{let s=0;for(const n of N)if(bon(n))s+=Math.max(0,Math.min(b,n.t1)-Math.max(a,n.t0));return s/(b-a)};
+  let i0=N.findIndex(n=>bon(n)&&plein(n.t0,n.t0+3)>.6),i1=N.length-1;while(i1>0&&!(bon(N[i1])&&plein(N[i1].t1-3,N[i1].t1)>.6))i1--;if(i0<0||i1-i0<(o.min?5:12))return{erreur:'aucun passage joué en continu'};
+  const L=N.slice(i0,i1+1),t0=L[0].t0,t1=L[L.length-1].t1,H=[],nb=[];
+  for(let k=0;k<NC;k++){const v=L.filter(n=>n.k===k);nb[k]=v.length;H[k]=v.length?mediane(v.map(n=>n.c)):null}
+  // une note rare ne peut pas servir de repère à elle seule : on la situe par rapport à ses voisines
+  for(let k=0;k<NC;k++)if(nb[k]&&nb[k]<4)H[k]=mediane(L.filter(n=>n.k===k).map(n=>{const v=L.filter(m=>nb[m.k]>=4&&Math.abs(m.t0-n.t0)<1.5).map(m=>m.c-H[m.k]);return n.c-(v.length?mediane(v):0)}));
+  const Hp=[...H];if(gamme){const dr=L.filter(n=>CORN[n.k].m==='d'&&gamme.h[n.k]!=null).map(n=>H[n.k]-gamme.h[n.k]);if(dr.length>5){const m=mediane(dr);for(let k=0;k<NC;k++)if(nb[k]&&gamme.h[k]!=null&&Math.abs(H[k]-gamme.h[k]-m)>=2.5)H[k]=gamme.h[k]+m}}
+  const P=[];for(const n of L){n.e=n.c-H[n.k];for(const[t,c]of n.pts)P.push([t,c-H[n.k],n])}
+  // courbe : médiane glissante de 0,4 s, tous les dixièmes de seconde
+  const T=[],E=[];{let a=0,b=0;for(let t=Math.ceil(t0*10)/10;t<=t1;t+=.1){while(a<P.length&&P[a][0]<t-.2)a++;while(b<P.length&&P[b][0]<=t+.2)b++;T.push(t);E.push(b-a>=5?mediane(P.slice(a,b).map(p=>p[1])):null)}}
+  const jeu=P.map(p=>Math.abs(p[1])),part=s=>jeu.filter(v=>v<=s).length/jeu.length,score=Math.round(100*part(5));
+  // rapidité locale : notes de la mélodie commencées dans les 3 s autour
+  const mel=L.filter(n=>n.t1-n.t0>.09).map(n=>n.t0),dens=t=>mel.filter(x=>Math.abs(x-t)<1.5).length/3,Dn=T.map(dens);
+  const S=[];T.forEach((t,i)=>{if(E[i]!=null){const n=L.find(n=>n.t1>t)||L[L.length-1];S.push({t,e:E[i]+H[n.k]-Hp[n.k],d:Dn[i],g:CORN[n.k].m==='g'})}});
+  const C=[];
+  // 1. dérive lente
+  const tiers=(t1-t0)/3,der=ecartGroupes(S.filter(s=>s.t>t1-tiers).map(s=>[s.t,s.e]),S.filter(s=>s.t<t0+tiers).map(s=>[s.t,s.e]));
+  const pente=(()=>{const m=moy(S.map(s=>s.t)),q=moy(S.map(s=>s.e));return S.reduce((a,s)=>a+(s.t-m)*(s.e-q),0)/(S.reduce((a,s)=>a+(s.t-m)**2,0)||1)})();
+  const tm=(t0+t1)/2,vd=der&&der.z>2.5?der.d:0;const plusVite=moy(S.filter(s=>s.t>t1-tiers).map(s=>s.d))-moy(S.filter(s=>s.t<t0+tiers).map(s=>s.d));
+  C.push({id:'derive',v:vd,rapide:plusVite>.5?1:plusVite<-.5?-1:0,grave:Math.abs(vd)>=4,su:!!der});
+  const plat=Math.abs(vd)>=3?s=>s.e-pente*(s.t-tm):s=>s.e;
+  // 2. rapidité : tiers le plus rapide contre tiers le plus lent
+  const ds=S.map(s=>s.d),q1=quant(ds,.3),q2=quant(ds,.75),rap=q2-q1>=.6?ecartGroupes(S.filter(s=>s.d>=q2).map(s=>[s.t,plat(s)]),S.filter(s=>s.d<=q1).map(s=>[s.t,plat(s)])):null;
+  const disp=v=>v.length?Math.sqrt(moy(v.map(s=>plat(s)**2))):0;
+  C.push({id:'vitesse',v:rap&&rap.z>2.5?rap.d:0,grave:!!rap&&rap.z>2.5&&Math.abs(rap.d)>=3.5,su:!!rap,vite:disp(S.filter(s=>s.d>=q2)),lent:disp(S.filter(s=>s.d<=q1))});
+  // 3. main gauche : contre la gamme de référence si elle existe, sinon contre la gamme juste (à confirmer)
+  const main=m=>{let s=0,w=0;for(let k=0;k<NC;k++)if(nb[k]&&CORN[k].m===m){const ref=gamme?gamme.h[k]:CORN[k].c;if(ref==null)continue;const p=Math.min(5,L.filter(n=>n.k===k).reduce((a,n)=>a+n.t1-n.t0,0));s+=(Hp[k]-ref)*p;w+=p}return w>.6?s/w:null},g=main('g'),d=main('d');
+  const Bn=(B||[]).filter(b=>b.t>t0&&b.t<t1&&b.pur>.25&&Math.abs(b.c)<60),mb=mediane(Bn.map(b=>b.c)),Bb=Bn.filter(b=>Math.abs(b.c-mb)<30),part2=(b,m)=>{let s=0;for(const n of L)if(CORN[n.k].m===m)s+=Math.max(0,Math.min(b.t+.18,n.t1)-Math.max(b.t-.18,n.t0));return s/.36};
+  const bg=ecartGroupes(Bb.filter(b=>part2(b,'g')>.8).map(b=>[b.t,b.c]).flatMap(x=>[x,x,x]),Bb.filter(b=>part2(b,'d')>.8).map(b=>[b.t,b.c]).flatMap(x=>[x,x,x]));
+  // chaque note de la main gauche contre celles de la main droite jouées à moins de 4 s : ni la dérive ni le tempo ne s'y mêlent
+  const re=n=>{const q=gamme?gamme.h[n.k]:CORN[n.k].c;return q==null?null:n.c-q},DR=L.filter(n=>CORN[n.k].m==='d'&&re(n)!=null),pr=[];for(const n of L)if(CORN[n.k].m==='g'&&re(n)!=null){const w=DR.filter(m=>Math.abs(m.t0-n.t0)<4).map(re);if(w.length>1)pr.push(re(n)-mediane(w))}
+  const v=pr.length>4?mediane(pr):g!=null&&d!=null?g-d:null,rg=disp(S.filter(s=>s.g)),rd=disp(S.filter(s=>!s.g));
+  C.push({id:'gauche',v:v||0,su:v!=null,calibre:!!gamme,bourdon:bg&&bg.z>2.5?bg.d:0,grave:v!=null&&(gamme?Math.abs(v)>=4:Math.abs(v)>=8||!!(bg&&bg.z>2.5&&Math.abs(bg.d)>=3)),g:rg,d:rd});
+  // 4. vagues : creux et bosses successifs de la courbe, une fois la tendance de fond retirée
+  const E2=T.map(()=>null);{let j=0;T.forEach((t,i)=>{if(E[i]==null)return;while(j<S.length-1&&S[j].t<t)j++;E2[i]=S[j].e})}
+  const F=T.map((t,i)=>{if(E2[i]==null)return null;const w=[];for(let j=Math.max(0,i-45);j<Math.min(T.length,i+46);j++)if(E2[j]!=null)w.push(E2[j]);return E2[i]-mediane(w)}),ex=[];let sens=0,p=null;
+  for(let i=0;i<F.length;i++){const f=F[i];if(f==null)continue;if(!p){p={i,f};continue}
+    if(sens>=0&&f>p.f||sens<=0&&f<p.f){if(!sens&&Math.abs(f-p.f)>=8)sens=Math.sign(f-p.f);if(sens)p={i,f}}else if(sens&&(p.f-f)*sens>=8){ex.push({t:T[p.i],f:p.f,s:sens});sens=-sens;p={i,f}}}
+  const cr=ex.filter(e=>e.s<0),it=[...cr.slice(1).map((e,i)=>e.t-cr[i].t),...ex.filter(e=>e.s>0).map(e=>e.t).slice(1).map((t,i,a)=>t-(i?a[i-1]:ex.filter(e=>e.s>0)[0].t))].filter(x=>x<9),amp=ex.length>1?mediane(ex.slice(1).map((e,i)=>Math.abs(e.f-ex[i].f))):0;
+  C.push({id:'vague',su:true,v:amp,nb:cr.length,periode:it.length>=3?mediane(it):null,regulier:it.length>=3&&ecartType(it)<mediane(it)*.35,grave:cr.length>=4&&it.length>=4&&cr.length/((t1-t0)/60)>=5});
+  // les bourdons bougent-ils avec le chanter ?
+  let lien=null;{const X=Bb.map(b=>{const i=Math.round((b.t-T[0])*10);return E[i]==null?null:[E[i],b.c]}).filter(Boolean);if(X.length>25){const a=moy(X.map(x=>x[0])),b=moy(X.map(x=>x[1]));let s=0,u=0,w=0;for(const[x,y]of X){s+=(x-a)*(y-b);u+=(x-a)**2;w+=(y-b)**2}lien=s/Math.sqrt(u*w||1)}}
+  // passages à régler : la courbe sort de ±5 cents et dépasse 8
+  const Z=[];for(let i=0;i<T.length;i++){if(E[i]==null||Math.abs(E[i])<=5)continue;const s=Math.sign(E[i]);let j=i,m=i,vide=0,ai=0,f=i;for(;j<T.length&&vide<4;j++){if(E[j]==null||E[j]*s<=5){vide++;continue}vide=0;f=j;ai+=E[j]*s-5;if(E[j]*s>E[m]*s)m=j}
+    if(Math.abs(E[m])>=8&&f-i>=2){const a=T[i]-.1,b=T[f]+.1,de=L.filter(n=>n.t1>a&&n.t0<b&&n.t1-n.t0>.09),av=L.filter(n=>n.t1-n.t0>.09&&n.t0<a+.35).slice(-3);
+      Z.push({a,b,v:E[m],t:T[m],aire:ai,vite:q2-q1>=.6&&Dn[m]>=q2,gauche:de.length>0&&de.filter(n=>CORN[n.k].m==='g').length/de.length>.6,passage:av.some((n,q)=>q&&CORN[n.k].m==='g'&&CORN[av[q-1].k].m==='d'),n:(de.find(n=>n.t1>T[m])||de[de.length-1])?.k})}
+    i=f}
+  Z.sort((x,y)=>y.aire-x.aire);
+  const notes=[];for(let k=0;k<NC;k++)if(nb[k]){const v=L.filter(n=>n.k===k),e=v.flatMap(n=>n.pts.map(p=>p[1]-Hp[k]));notes.push({k,n:nb[k],duree:v.reduce((s,n)=>s+n.t1-n.t0,0),c:Hp[k],hz:r.la*2**(Hp[k]/1200),var:Math.sqrt(moy(e.map(x=>x*x))),g:gamme?.h[k]!=null?Hp[k]-gamme.h[k]:null})}
+  if(gamme)for(const n of notes)if(n.g!=null&&d!=null)n.g-=d;
+  return{la:r.la,t0,t1,score,part10:Math.round(100*part(10)),ecart:moy(jeu),T,E,H:Hp,notes,causes:C,zones:Z,lien,bourdon:Bb.length>20?mb:null,seq:r.notes.filter(n=>n.t1>t0-.1&&n.t0<t1+.1).map(n=>({k:n.k,t0:n.t0,t1:n.t1,e:n.e??null}))}}
+// gamme de référence : hauteur de chaque note tenue
+function gammeDe(r){const h={},pb=[];for(let k=0;k<NC;k++){const v=r.notes.filter(n=>n.k===k&&n.c!=null&&n.t1-n.t0>1.2).sort((a,b)=>b.t1-b.t0-a.t1+a.t0).slice(0,3);if(!v.length)continue;
+    const p=v.flatMap(n=>n.pts.filter(q=>q[0]>n.t0+.4&&q[0]<n.t1-.2).map(q=>q[1]));h[k]=mediane(p);if(ecartType(p)>4)pb.push(k)}return{h,instable:pb,la:r.la}}
+// cornemuse de synthèse pour l'exemple : suite [degré, ms] et pression en cents selon l'instant et la note
+function synthCorn(seq,pression,la=474){const n=Math.ceil(seq.reduce((s,q)=>s+q[1],0)/1000*SR)+SR,x=new Float32Array(n),ph=new Float64Array(26),db=[0,0,0];let i=0,g=0;
+  for(const[k,ms]of[...seq,[-1,400]]){const f=k<0?0:la*2**(CORN[k].c/1200),fin=Math.min(n,i+Math.round(ms/1000*SR));for(;i<fin;i++){const m=2**(pression(i/SR,k)/1200);g+=((k<0?0:1)-g)*.004;let s=0;if(f){ph[0]=(ph[0]+f*m/SR)%1;for(let h=1;h<=9;h++)s+=Math.sin(2*Math.PI*h*ph[0]+h)*(h<3?.35:h<7?.9:.4)}
+      let b=0;for(let q=0;q<3;q++){db[q]=(db[q]+la*(q?.5:.25)*(1+q*1e-4)*2**(pression(i/SR,k)*.6/1200)/SR)%1;for(let h=1;h<6;h++)b+=Math.sin(2*Math.PI*h*db[q])/h*.35}
+      x[i]=.075*s*g+.09*b+.004*(Math.random()-.5)}}return x}
+
+
+
+/* ===== SUIVI : où en est l'élève dans la partition pendant qu'il joue =====
+   Le temps du professeur est découpé en pas de 0,1 s ; on tient à jour la vraisemblance de chaque position d'après les notes entendues. */
+function suiveur(G,vitesse=1){
+  const Q=.1,fin=G[G.length-1].t1,n=Math.ceil(fin/Q)+1,D=new Int8Array(n);let q=0;for(let i=0;i<n;i++){while(q<G.length-1&&G[q].t1<=i*Q)q++;D[i]=G[q].main?.n??G[q].n}
+  const deb=Math.max(0,Math.floor(G[0].t0/Q));let P=new Float64Array(n),N=new Float64Array(n),v=vitesse,aff=G[0].t0,parti=false,muet=0,loin=0;P[deb]=1;
+  // k : degré entendu, null si le son n'est pas clair, -1 en silence ; à appeler toutes les 0,1 s
+  return{pas(k){if(k===-2)return aff;
+    if(k===-1){muet++;if(!parti||muet>3)return aff}else{muet=0;if(k!=null)parti=true}if(!parti)return aff;
+    const a2=Math.max(.04,Math.min(.55,(v-.55)*.55)),a0=Math.max(.04,Math.min(.7,1-v+a2)),a1=Math.max(.05,1-a0-a2);let s=0,m=0;
+    for(let i=0;i<n;i++){let p=P[i]*a0+(i?P[i-1]*a1:0)+(i>1?P[i-2]*a2:0)+2e-6;if(k!=null&&k>=0){const e=Math.abs(D[i]-k);p*=e===0?1:(i&&D[i-1]===k)||(i<n-1&&D[i+1]===k)?.6:e===1?.16:.07}N[i]=p;s+=p}
+    for(let i=0;i<n;i++){N[i]/=s;if(N[i]>N[m])m=i}[P,N]=[N,P];
+    // position : centre du groupe le plus probable (±1 s)
+    let c=0,w=0;for(let i=Math.max(0,m-10);i<=Math.min(n-1,m+10);i++){c+=P[i]*i;w+=P[i]}const x=c/w*Q,sur=w>.6,e=x-aff;
+    // l'affichage glisse à la vitesse de jeu et se recale doucement ; un saut n'est suivi que s'il se confirme
+    if(sur&&Math.abs(e)>3){if(++loin>12){aff=x;loin=0}}else{loin=0;if(sur){v=Math.max(.4,Math.min(1.6,v+e*.004));aff+=Math.max(0,v*Q+e*.12)}else if(k!=null)aff+=v*Q}
+    return aff=Math.min(fin,aff)},get v(){return v}}}
 </script>
 
 <script>
@@ -487,9 +640,15 @@ const Local={type:'local',
   async lire(p){const b=await db('fichiers','readonly',s=>s.get(p));if(!b)throw Error('Fichier introuvable : '+p);return b},
   ecrire:(p,b)=>db('fichiers','readwrite',s=>s.put(b,p)),
   suppr:p=>db('fichiers','readwrite',s=>s.delete(p))};
-const Dossier=h=>({type:'dossier',nom:h.name,
-  async liste(){const out=[];const va=async(d,pre,n)=>{for await(const[k,e]of d.entries())if(e.kind==='file')out.push(pre+k);else if(n<3&&!k.startsWith('.'))await va(e,pre+k+'/',n+1)};await va(h,'',0);return out},
-  async parent(p,create){const a=p.split('/'),f=a.pop();let d=h;for(const x of a)d=await d.getDirectoryHandle(x,{create});return[d,f]},
+// Dossier principal du professeur : « airs » (partagé par lien avec les membres) et « eleves » (privé, un dossier par élève).
+// Un ancien dossier qui contient directement les airs continue de fonctionner.
+async function ouvrirDossier(h){let vide=true,airs=false;for await(const[k,e]of h.entries()){if(k.startsWith('.')||k==='desktop.ini')continue;vide=false;if(k==='airs'&&e.kind==='directory')airs=true}
+  if(vide||airs){await h.getDirectoryHandle('airs',{create:true});await h.getDirectoryHandle('eleves',{create:true});airs=true}return Dossier(h,airs?'airs/':'')}
+const estPrise=p=>/^eleves\/[^/]+\/[^/]+__[^/]+\.(json|wav)$/.test(p)||/^[^/]+\/prises\/[^/]+$/.test(p);
+const priseDe=(p,id)=>p.startsWith(id+'/prises/')||(p.startsWith('eleves/')&&p.split('/')[2]?.split('__')[0]===id&&p.split('/').length===3);
+const Dossier=(h,pre='')=>({type:'dossier',nom:h.name,separe:!!pre,
+  async liste(){const out=[];const va=async(d,pre,n)=>{for await(const[k,e]of d.entries())if(e.kind==='file')out.push(pre+k);else if(n<3&&!k.startsWith('.'))await va(e,pre+k+'/',n+1)};await va(h,'',0);return pre?out.filter(p=>p.startsWith('eleves/')||p.startsWith(pre)).map(p=>p.startsWith('eleves/')?p:p.slice(pre.length)):out},
+  async parent(p,create){const a=(p.startsWith('eleves/')?p:pre+p).split('/'),f=a.pop();let d=h;for(const x of a)d=await d.getDirectoryHandle(x,{create});return[d,f]},
   async lire(p){const[d,f]=await this.parent(p,false);return(await d.getFileHandle(f)).getFile()},
   async ecrire(p,b){const[d,f]=await this.parent(p,true),w=await(await d.getFileHandle(f,{create:true})).createWritable();await w.write(b);await w.close()},
   async suppr(p){const[d,f]=await this.parent(p,false);await d.removeEntry(f)}});
@@ -504,11 +663,12 @@ async function appelDrive(chemin,o,cle){
 }
 async function dansDrive(id,cle){const L=[];let page='';do{const j=await(await appelDrive('',{q:`'${id}' in parents and trashed=false`,fields:'nextPageToken,files(id,name,mimeType,md5Checksum,modifiedTime)',pageSize:'1000',includeItemsFromAllDrives:'true',...(page?{pageToken:page}:{})},cle)).json();L.push(...j.files||[]);page=j.nextPageToken}while(page);return L.sort((a,b)=>a.modifiedTime<b.modifiedTime?-1:1)}
 const estDossier=f=>f.mimeType==='application/vnd.google-apps.folder';
-async function carteDrive({id,cle}){const C={},D=(await dansDrive(id,cle)).filter(estDossier);let prises=false,i=0;
+async function carteDrive({id,cle}){const C={},D=(await dansDrive(id,cle)).filter(estDossier);let prises=D.some(d=>d.name==='eleves'),i=0;
+  if(D.some(d=>d.name==='airs'))throw Error('ce lien est celui du dossier principal. Donnez le lien du sous-dossier « airs », et ne partagez que lui');
   const suite=async()=>{while(i<D.length){const d=D[i++];for(const f of await dansDrive(d.id,cle)){if(estDossier(f)&&f.name==='prises')prises=true;const p=d.name+'/'+f.name;if(cheminAir.test(p))C[p]={id:f.id,v:f.md5Checksum||f.modifiedTime}}}};
   await Promise.all([1,2,3,4,5].map(suite));for(const p of Object.keys(C))if(!C[p.split('/')[0]+'/air.json'])delete C[p];return{C,prises}}
 const Drive=o=>{const pre='drive:'+o.id+':',cache=k=>db('divers','readonly',s=>s.get(pre+k)),poser=(k,v)=>db('divers','readwrite',s=>s.put(v,pre+k)).catch(()=>{});let C=null,quand=0;
-  return{type:'drive',alerte:'',
+  return{type:'drive',alerte:'',envoi:o.envoi,
     async carte(frais){if(C&&!frais&&Date.now()-quand<300000)return C;
       try{C=(await carteDrive(o)).C;this.alerte='';quand=Date.now();poser('carte',C);
         for(const k of await db('divers','readonly',s=>s.getAllKeys()))if(typeof k==='string'&&k.startsWith(pre)&&k!==pre+'carte'&&!C[k.slice(pre.length)])await db('divers','readwrite',s=>s.delete(k))}
@@ -518,20 +678,44 @@ const Drive=o=>{const pre='drive:'+o.id+':',cache=k=>db('divers','readonly',s=>s
     async lire(p){const e=(await this.carte())[p];if(!e)return Local.lire(p);const g=await cache(p);if(g?.v===e.v)return g.b;
       try{const b=new Blob([await(await appelDrive('/'+e.id,{alt:'media'},o.cle)).arrayBuffer()],{type:typeDe(p)});poser(p,{v:e.v,b});return b}catch(x){if(g)return g.b;throw x}},
     ecrire:Local.ecrire,suppr:Local.suppr}};
-const lienDrive=t=>{const q=new URLSearchParams(t.replace(/^[^#]*#/,'')),id=q.get('drive'),cle=q.get('cle');return/^[\w-]{10,}$/.test(id||'')&&/^[\w-]{20,}$/.test(cle||'')?{id,cle}:null};
+const lienDrive=t=>{const q=new URLSearchParams(t.replace(/^[^#]*#/,'')),id=q.get('drive'),cle=q.get('cle');const envoi=q.get('envoi');return/^[\w-]{10,}$/.test(id||'')&&/^[\w-]{20,}$/.test(cle||'')?{id,cle,...(/^[\w-]{20,}$/.test(envoi||'')?{envoi}:{})}:null};
+// Envoi des prises au professeur : son script Google les range dans son Drive, un dossier par élève
+const adresseEnvoi=id=>'https://script.google.com/macros/s/'+id+'/exec';
+async function appelScript(id,corps){let q;try{q=await fetch(adresseEnvoi(id),corps?{method:'POST',body:JSON.stringify(corps),signal:AbortSignal.timeout?.(120000)}:{})}catch(e){throw Error('le script de réception ne répond pas')}
+  let j;try{j=await q.json()}catch(e){throw Error('le script de réception n’est pas accessible à « Tout le monde »')}if(!j.ok)throw Error(j.erreur||'réponse inattendue du script');return j}
+let envoiEnCours=null;
+function envoyerPrises(){if(FS.type!=='drive'||!FS.envoi)return Promise.resolve({n:0,reste:0});
+  return envoiEnCours??=(async()=>{let n=0,reste=0,erreur='';const fs=FS;try{for(const p of await Local.liste())if(estPrise(p)&&p.startsWith('eleves/')&&p.endsWith('.json')){
+      const[,eleve,f]=p.split('/'),nom=f.slice(0,-5);if(!fs.distant(nom.split('__')[0]))continue;const j=JSON.parse(await(await Local.lire(p)).text());if(j.envoye||!j.partage)continue;
+      try{const wav=(await b64(await Local.lire(p.slice(0,-5)+'.wav'))).split(',')[1];await appelScript(fs.envoi,{eleve,nom,infos:j,wav});await Local.ecrire(p,new Blob([JSON.stringify({...j,envoye:true})],{type:'application/json'}));n++}catch(e){reste++;erreur=e.message}}}
+    finally{envoiEnCours=null}return{n,reste,erreur}})()}
+async function envoyerEtDire(){const c=cur,q=await envoyerPrises();if(q.reste)dire(`${q.reste} prise${q.reste>1?'s':''} pas encore envoyée${q.reste>1?'s':''} (${q.erreur}). Nouvel essai à la prochaine ouverture.`);else if(q.n)dire(`${q.n} prise${q.n>1?'s':''} envoyée${q.n>1?'s':''} au professeur.`);if((q.n||q.reste)&&c&&c===cur&&$('#hist'))historique()}
+addEventListener('online',()=>envoyerEtDire());
+const adresseIos=L=>{if(iOS&&enLigne&&!installee&&!lienDrive(location.hash))history.replaceState(null,'',location.pathname+'#'+new URLSearchParams({drive:L.id,cle:L.cle,...(L.envoi?{envoi:L.envoi}:{})}))};
 function quitterDrive(){localStorage.removeItem('pupitre-drive');history.replaceState(null,'',location.pathname);FS=Local;accueil()}
 let FS=Local,attenteDossier=null;
 const peutDossier='showDirectoryPicker'in window;
-async function choisirDossier(){try{const h=await showDirectoryPicker({id:'pupitre',mode:'readwrite'});await db('divers','readwrite',s=>s.put(h,'dossier'));FS=Dossier(h);attenteDossier=null;accueil()}catch(e){if(e.name!=='AbortError')dire('Dossier inaccessible : '+e.message)}}
-async function reprendreDossier(){const h=attenteDossier;if(await h.requestPermission({mode:'readwrite'})==='granted'){FS=Dossier(h);attenteDossier=null;accueil()}else dire('Accès au dossier refusé.')}
+async function choisirDossier(){try{const h=await showDirectoryPicker({id:'pupitre',mode:'readwrite'});FS=await ouvrirDossier(h);await db('divers','readwrite',s=>s.put(h,'dossier'));attenteDossier=null;accueil()}catch(e){if(e.name!=='AbortError')dire('Dossier inaccessible : '+e.message)}}
+async function reprendreDossier(){const h=attenteDossier;if(await h.requestPermission({mode:'readwrite'})==='granted'){FS=await ouvrirDossier(h);attenteDossier=null;accueil()}else dire('Accès au dossier refusé.')}
 async function quitterDossier(){await db('divers','readwrite',s=>s.delete('dossier'));FS=Local;attenteDossier=null;accueil()}
+
+/* ===== APPLICATION INSTALLÉE ===== */
+// iPhone : l'icône garde l'adresse affichée, donc le lien des membres ; un manifeste l'effacerait. Ailleurs, le stockage est commun.
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),installee=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+const enLigne=location.protocol==='https:'||location.hostname==='localhost';let invite=null;
+if(enLigne){if(!iOS){const l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.append(l)}navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;majInstall()});
+addEventListener('appinstalled',()=>{invite=null;majInstall();dire('Pibmaster est installé.')});
+function majInstall(){const z=$('#inst');if(!z)return;const voir=!installee&&!reg.sansInstall&&(invite||(iOS&&enLigne));z.hidden=!voir;if(!voir)return;
+  z.innerHTML=`<h3>Installer Pibmaster</h3>${invite?'<p>L’app aura son icône et s’ouvrira en plein écran.</p>':`<p>Dans Safari, touchez <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>.</p>${FS.type==='drive'?'':'<p class="avert">Ouvrez d’abord le lien envoyé par le professeur : l’icône le gardera, et les airs s’afficheront.</p>'}<p class="doux">Faites-le avant de vous enregistrer : les prises faites dans Safari ne se retrouvent pas dans l’app installée.</p>`}<div class="ligne">${invite?'<button class="p" id="iOui">Installer</button>':''}<button id="iNon">Masquer</button></div>`;
+  $('#iNon').onclick=()=>{reg.sansInstall=true;garder();majInstall()};if(invite)$('#iOui').onclick=async()=>{const e=invite;invite=null;await e.prompt();await e.userChoice;majInstall()}}
 
 /* ===== RÉGLAGES ===== */
 const reg=Object.assign({role:'eleve',nom:'',lang:'fr',niveau:'normal',la:0},JSON.parse(localStorage.getItem('pupitre')||'{}'));
 const garder=()=>localStorage.setItem('pupitre',JSON.stringify(reg));
 let minuterie;function dire(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(minuterie);minuterie=setTimeout(()=>m.style.display='none',5500)}
 function majRole(){$$('[data-role]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===reg.role))}
-$$('[data-role]').forEach(b=>b.onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');reg.role=b.dataset.role;garder();majRole();cur?ouvrir(cur.air.id):accueil()});
+$$('[data-role]').forEach(b=>b.onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');reg.role=b.dataset.role;garder();majRole();if(!souf)cur?ouvrir(cur.air.id):accueil()});
 $('#btnReg').onclick=()=>{const d=$('#reglages'),opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join('');
   d.innerHTML=`<h2>Réglages</h2><label class="champ"><span>Votre nom</span><input type="text" id="rNom" value="${esc(reg.nom)}"></label>
   <label class="champ"><span>Écriture</span><select id="rLang">${opt({fr:'Bretonne : La♭ Si♭ Do Ré Mi♭…',en:'Écossaise : G A B C D…'},reg.lang)}</select></label>
@@ -540,7 +724,7 @@ $('#btnReg').onclick=()=>{const d=$('#reglages'),opt=(o,v)=>Object.entries(o).ma
   <p class="doux">À fixer seulement si toutes les notes semblent décalées d’un degré.</p>
   <div class="ligne"><button class="p" id="rOk">Enregistrer</button><button id="rNon">Annuler</button></div>`;
   $('#rNon').onclick=()=>d.close();$('#rOk').onclick=()=>{reg.nom=$('#rNom').value.trim();reg.lang=$('#rLang').value;reg.niveau=$('#rNiv').value;reg.la=+$('#rLa').value;garder();d.close();
-    if(!enreg){if(cur)rafraichir();else accueil()}};d.showModal()};
+    if(!enreg){if(souf)pageSouffle();else if(cur)rafraichir();else accueil()}};d.showModal()};
 
 /* ===== AUDIO ===== */
 let ctxA;const ctx=()=>ctxA||(ctxA=new(window.AudioContext||webkitAudioContext)());
@@ -554,7 +738,7 @@ function wav(x){const d=new DataView(new ArrayBuffer(44+x.length*2)),t=(o,s)=>[.
   t(0,'RIFF');d.setUint32(4,36+x.length*2,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,SR,true);d.setUint32(28,SR*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);t(36,'data');d.setUint32(40,x.length*2,true);
   for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Blob([d.buffer],{type:'audio/wav'})}
 const son=new Audio();let lecture=null;son.preservesPitch=true;
-function stop(){son.pause();if(!enreg)veille?.release();for(const o of clics)try{o.stop()}catch(e){}clics.clear();if(lecture){const l=lecture;lecture=null;l.fini&&l.fini()}$$('.curseur').forEach(c=>c.style.display='none');$$('.joue').forEach(c=>c.classList.remove('joue'));$$('[data-lit]').forEach(b=>{b.textContent=b.dataset.lit})}
+function stop(){son.pause();if(!enreg&&!plein)veille?.release();for(const o of clics)try{o.stop()}catch(e){}clics.clear();if(lecture){const l=lecture;lecture=null;l.fini&&l.fini()}$$('.curseur').forEach(c=>c.style.display='none');$$('.joue').forEach(c=>c.classList.remove('joue'));$$('[data-lit]').forEach(b=>{b.textContent=b.dataset.lit})}
 function jouer(url,a=0,b=1e9,o={}){return new Promise(ok=>{stop();const l=lecture={fini:ok,b,cur:o.cur};
   const go=()=>{if(lecture!==l)return;son.currentTime=a;son.playbackRate=o.vitesse||1;if(o.temps&&$('#metro')?.checked)ctx().resume();l.k=o.temps?o.temps.findIndex(b=>b.t>=a-.02):-1;son.play().catch(()=>stop());l.a=l.h=son.currentTime;l.p=performance.now();eveil();requestAnimationFrame(tic)};
   const tic=()=>{if(lecture!==l)return;const v=son.currentTime,n=performance.now();if(son.ended||v>=b)return stop();
@@ -567,23 +751,24 @@ function bascule(btn,f){if(lecture&&btn.textContent==='Arrêter'){stop();return}
 // Métronome ajouté à l'écoute seulement : le fichier enregistré n'est jamais modifié
 function clic(quand,fort){const c=ctx(),o=c.createOscillator(),g=c.createGain();o.frequency.value=fort?1760:1175;g.gain.setValueAtTime(fort?.5:.3,quand);g.gain.exponentialRampToValueAtTime(.001,quand+.05);o.connect(g).connect(c.destination);o.start(quand);o.stop(quand+.06);clics.add(o);o.onended=()=>clics.delete(o)}
 const clics=new Set();
-let enreg=null;
+let enreg=null,suiveurT=0; // position de l'élève dans la partition pendant l'enregistrement
 async function demarrerMicro(zone,avecRef){
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return dire('Micro indisponible ici. Sur téléphone, l’app doit être ouverte depuis une adresse https. Vous pouvez aussi importer un fichier audio.');
   let flux;try{flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){return dire('Le micro n’a pas pu être ouvert. Autorisez-le dans le navigateur.')}
   stop();const c=ctx();await c.resume();const an=c.createAnalyser();an.fftSize=4096;const src=c.createMediaStreamSource(flux);src.connect(an);
   const mr=new MediaRecorder(flux,{audioBitsPerSecond:160000}),bouts=[];mr.ondataavailable=e=>e.data.size&&bouts.push(e.data);
   const buf=new Float32Array(an.fftSize),red=new Float32Array(FEN+LAGMAX+4),t0=performance.now();let sature=false,maxi=0;
-  enreg={mr};mr.start(500);eveil();
-  if(avecRef){const z=$('#pR');z?.debut?.();jouer(avecRef,0,1e9,{temps:cur.temps,cur:bandeau()?z?.curseur:null})}
+  enreg={mr};mr.start(500);eveil();document.body.classList.add('enr');if(plein)$('.peB').scrollLeft=0;const zs=zone.id==='mE'&&!avecRef&&cur?.ref?$('#pR'):null,sv=zs&&suiveur(cur.ref.groupes,+$('#vit')?.value||1);let ts=t0,voix={},fort=0;if(zs){zs.debut?.();zs.classList.add('suivi')}
+  if(avecRef){const z=$('#pR');z?.debut?.();jouer(avecRef,0,1e9,{temps:cur.temps,cur:t=>{if(bandeau()||plein)z?.curseur?.(t)}})}
   const vu=$('.vu i',zone),dir=$('.direct',zone),tps=$('.temps',zone);
   (function tic(){if(!enreg)return;an.getFloatTimeDomainData(buf);let p=0;for(const v of buf)p=Math.max(p,Math.abs(v));maxi=Math.max(maxi,p);if(p>.985)sature=true;
     vu.style.width=Math.min(100,Math.sqrt(p)*100)+'%';vu.style.background=p>.95?'var(--note)':'';
     const k=c.sampleRate/SR;for(let i=0;i<red.length;i++)red[i]=buf[Math.floor(i*k)]||0;const h=hauteur(passeHaut(red),0);
-    let n='–';if(p>.01&&h.c>.85){const ct=1200*Math.log2(h.f/(reg.la||cur?.ref?.la||230));let m=0;CENTS.forEach((x,i)=>{if(Math.abs(x-ct)<Math.abs(CENTS[m]-ct))m=i});if(Math.abs(CENTS[m]-ct)<90)n=NOMS[reg.lang][m]}
+    let n='–';if(p>.01&&h.c>.85){const ct=1200*Math.log2(h.f/(reg.la||cur?.ref?.la||230));let m=0;CENTS.forEach((x,i)=>{if(Math.abs(x-ct)<Math.abs(CENTS[m]-ct))m=i});if(Math.abs(CENTS[m]-ct)<90){n=NOMS[reg.lang][m];voix[m]=(voix[m]||0)+1}}
+    fort=Math.max(fort,p);if(sv){const w=performance.now();if(w-ts>=100){let k=null;for(const d in voix)if(k==null||voix[d]>voix[k])k=+d;let q=0;for(;w-ts>=100;ts+=100)q=q||0,q<5&&(q++,sv.pas(fort<.01?-1:k));voix={};fort=0;suiveurT=sv.pas(-2)}else suiveurT??=0;if(zs.isConnected&&$('#suivre')?.checked)zs.curseur?.(suiveurT)}
     dir.textContent=n;const s=(performance.now()-t0)/1000;tps.textContent=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');requestAnimationFrame(tic)})();
-  return new Promise(ok=>{mr.onstop=()=>{flux.getTracks().forEach(t=>t.stop());src.disconnect();enreg=null;stop();vu.style.width=0;dir.textContent='';
-    if(maxi<.01)dire('Son très faible : rapprochez le micro du practice.');else if(sature)dire('Le son sature : éloignez un peu le micro.');
+  return new Promise(ok=>{mr.onstop=()=>{flux.getTracks().forEach(t=>t.stop());src.disconnect();enreg=null;document.body.classList.remove('enr');zs?.classList.remove('suivi');stop();vu.style.width=0;dir.textContent='';
+    if(maxi<.01)dire('Son très faible : rapprochez le micro de l’instrument.');else if(sature)dire('Le son sature : éloignez un peu le micro.');
     ok(new Blob(bouts,{type:mr.mimeType}))}});
 }
 function blocMicro(id,texte){return`<div class="ligne" id="${id}"><button class="rec">${texte}</button><div class="vu" aria-hidden="true"><i></i></div><span class="temps doux">0:00</span><span class="direct" aria-live="off"></span></div>`}
@@ -592,16 +777,30 @@ function brancherMicro(id,recu,ref){const z=$('#'+id),b=$('.rec',z),t=b.textCont
 const choisirFichier=(accept,f)=>{const i=document.createElement('input');i.type='file';if(!(accept[0]==='.'&&matchMedia('(pointer:coarse)').matches))i.accept=accept;i.onchange=()=>i.files[0]&&f(i.files[0]);i.click()};
 
 // Bandeau : une seule ligne qui glisse sous le curseur (par défaut sur téléphone) ; page : lignes successives
-const bandeau=()=>(reg.vue||(Math.min(innerWidth,innerHeight)<600?'bandeau':'page'))==='bandeau';
+let plein=null;
+const bandeau=()=>(plein?reg.vuePE||'page':reg.vue||(Math.min(innerWidth,innerHeight)<600?'bandeau':'page'))==='bandeau';
+// Plein écran : les éléments de la page sont déplacés dans une vue qui occupe tout l'écran, puis remis à leur place
+function ouvrirPlein(barre,vue,dessin){if(plein)return;const y=scrollY,d=document.createElement('div');d.className='plein';d.innerHTML='<div class="peB"><button id="peX" aria-label="Fermer le plein écran">✕</button></div><p class="peT">Tournez le téléphone pour lire la partition en largeur. Si rien ne bouge, désactivez le verrouillage de la rotation.</p><div class="peV"></div>';
+  if(!matchMedia('(pointer:coarse)').matches)$('.peT',d).remove();document.body.append(d);document.body.classList.add('fige');const B=$('.peB',d),V=$('.peV',d),places=[];
+  const mettre=(e,ou)=>{if(!e)return;const m=document.createComment('');e.before(m);places.push([m,e]);ou.append(e)};plein={d,dessin,y,places};barre.forEach(e=>mettre(e,B));mettre(vue,V);
+  if(vue.id!=='sCad'){const z=document.createElement('div');z.className='choix';z.innerHTML='<button id="zM" aria-label="Réduire la partition">A−</button><button id="zP" aria-label="Agrandir la partition">A+</button>';B.append(z);const q=k=>{reg.zoom=Math.max(.8,Math.min(2.4,(reg.zoom||1.2)*k));garder();dessin()};$('#zM').onclick=()=>q(1/1.15);$('#zP').onclick=()=>q(1.15);majVue()}
+  $('#peX').onclick=fermerPlein;dessin();eveil();
+  // Android et ordinateur : vrai plein écran et rotation ; sur iPhone, la vue occupe la fenêtre et suit la rotation du téléphone
+  const h=document.documentElement;if(h.requestFullscreen)h.requestFullscreen({navigationUI:'hide'}).then(()=>{if(plein)plein.vrai=true;return matchMedia('(pointer:coarse)').matches&&screen.orientation?.lock?.('landscape')}).catch(()=>{})}
+function fermerPlein(){const p=plein;if(!p)return;plein=null;for(const[m,e]of p.places.reverse())m.replaceWith(e);p.d.remove();document.body.classList.remove('fige');majVue();p.dessin();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});try{screen.orientation?.unlock?.()}catch(e){}if(!lecture&&!enreg)veille?.release();scrollTo(0,p.y)}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&plein?.vrai)fermerPlein()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&plein&&!document.fullscreenElement)fermerPlein()});
+document.addEventListener('visibilitychange',()=>{if(plein&&!document.hidden)eveil()});
+const majVue=()=>$$('[data-vue]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.vue==='bandeau')===bandeau()));
 let geste=-1e9;for(const e of['wheel','touchmove'])addEventListener(e,()=>geste=performance.now(),{passive:true});
 // L'écran du téléphone reste allumé pendant l'écoute et l'enregistrement
-let veille=null;async function eveil(){try{if(!veille&&navigator.wakeLock){veille=await navigator.wakeLock.request('screen');veille.onrelease=()=>veille=null;if(!lecture&&!enreg)veille.release()}}catch(e){}}
+let veille=null;async function eveil(){try{if(!veille&&navigator.wakeLock){veille=await navigator.wakeLock.request('screen');veille.onrelease=()=>veille=null;if(!lecture&&!enreg&&!plein)veille.release()}}catch(e){}}
 /* ===== PORTÉE ===== */
 const COUL={note:'var(--note)',rythme:'var(--rythme)',orn:'var(--orn)'},LETTRE={note:'N',rythme:'R',orn:'O'};
 const TYPES={whole:4,half:2,quarter:1,eighth:.5,'16th':.25,'32nd':.125,'64th':.0625};
 const valeur=f=>TYPES[f.type]||[4,2,1,.5,.25,.125].find(v=>v<=f.d+.01)||.125;
 function portee(zone,ref,res,clic){
-  const B=bandeau(),lz=zone.clientWidth||900,larg=B?1e9:Math.max(300,lz<560?lz/.8:lz),G=ref.groupes,XM=!!G[0]?.fig,DY=40,H=(res?176:104)+DY,y=n=>108-n*5,DX=48+10*ARMURE,med=mediane(G.map(g=>g.t1-g.t0))||.4,pps=Math.min(170,34/med);
+  const B=bandeau(),lz=zone.clientWidth||900,larg=B?1e9:Math.max(300,plein?(lz-16)/(reg.zoom||1.2):lz<560?lz/.8:lz),G=ref.groupes,XM=!!G[0]?.fig,DY=plein&&!res?27:40,H=(res?176:104)+DY,K=B&&plein?Math.max(.9,Math.min(($('.peV')?.clientHeight-28)/H,1.4*(reg.zoom||1.2))):1,y=n=>108-n*5,DX=48+10*ARMURE,med=mediane(G.map(g=>g.t1-g.t0))||.4,pps=Math.min(170,34/med);
   const pts=[];const lf=f=>(f.sil?13:15)+18*Math.sqrt(f.d),lg0=g=>g.gr.length*8.5+(g.gr.length?4:0),tetes=[],lm={},cp=ref.mesure&&ref.mesure[1]===8&&ref.mesure[0]%3===0?1.5:1;let barres='',mesC=0;
   const DX0=DX+(XM&&ref.mesure?.[0]?22:0);if(XM)for(const g of G)lm[g.fig[0].mes]=(lm[g.fig[0].mes]||0)+lg0(g)+g.fig.reduce((s,f)=>s+lf(f),0);
   let sys=0,x=DX0,sv='',nb=0;const E={};if(res)for(const e of res.erreurs)(E[e.g]??=[]).push(e);
@@ -642,7 +841,7 @@ function portee(zone,ref,res,clic){
     if(L[0].trio===3&&L.length>1)barres+=`<text x="${(L[0].x+L[L.length-1].x)/2}" y="${yb-5}" font-size="11" font-style="italic" text-anchor="middle">3</text>`;
     i=j}
   const LT=B?x+24:larg;let lignes='';for(let s=0;s<=nb;s++){for(let l=0;l<5;l++)lignes+=`<path d="M4 ${s*H+88-l*10}H${LT-4}" stroke="#b9c4c0"/>`;lignes+=`<text x="6" y="${s*H+83}" font-size="50" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols','Bravura',serif">\u{1D11E}</text>`+[[37,68],[47,53],[57,73],[67,58],[77,78]].slice(0,ARMURE).map(([a,b])=>`<path d="M${a} ${s*H+b-15}v19c9-5 9-12 4-12q-2.5 0-4 3" fill="none" stroke="var(--encre)" stroke-width="1.6"/>`).join('')+`<text x="4" y="${s*H+14}" font-size="11.5" fill="var(--doux)">${B?(XM?'Mesure':''):(p=>Math.floor(p/60)+':'+String(Math.floor(p%60)).padStart(2,'0'))(pts.find(p=>p.sys===s)?.t||0)}</text>`}
-  zone.className=B?'portee bandeau':'portee';zone.innerHTML=`${B?'<div class="rouleau" tabindex="0">':''}<svg viewBox="0 0 ${LT} ${(nb+1)*H}" ${B?`width="${LT}" height="${H}"`:''} role="img" aria-label="Notes détectées">${lignes}${XM&&ref.mesure?.[0]?`<g font-size="24" font-weight="700" font-family="serif" text-anchor="middle"><text x="${DX+4}" y="67">${ref.mesure[0]}</text><text x="${DX+4}" y="87">${ref.mesure[1]}</text></g>`:''}${sv}<g pointer-events="none">${barres}</g><path class="curseur" d="M0 22V136" stroke="#e0a100" stroke-width="3" style="display:none"/></svg>${B?'</div>':''}`;
+  zone.className=B?'portee bandeau':'portee';zone.innerHTML=`${B?'<div class="rouleau" tabindex="0">':''}<svg viewBox="0 0 ${LT} ${(nb+1)*H}" ${B?`width="${LT*K}" height="${H*K}"`:''} role="img" aria-label="Notes détectées">${lignes}${XM&&ref.mesure?.[0]?`<g font-size="24" font-weight="700" font-family="serif" text-anchor="middle"><text x="${DX+4}" y="67">${ref.mesure[0]}</text><text x="${DX+4}" y="87">${ref.mesure[1]}</text></g>`:''}${sv}<g pointer-events="none">${barres}</g><path class="curseur" d="M0 22V136" stroke="#e0a100" stroke-width="3" style="display:none"/></svg>${B?'</div>':''}`;
   $$('g.n',zone).forEach(e=>e.onclick=()=>clic&&clic(+e.dataset.g));
   const cu=$('.curseur',zone);
   let sysV=-1,ici=null,off=null,gR=-1e9;const suit=()=>$('#suivre')?.checked!==false,rl=$('.rouleau',zone);
@@ -651,48 +850,51 @@ function portee(zone,ref,res,clic){
   // les notes ne sont pas espacées proportionnellement à leur durée : on lisse sur 2 s pour que le bandeau glisse sans à-coups
   const doux=t=>{let s=0,n=0;for(let d=-1;d<=1.001;d+=.1){const w=1+Math.cos(Math.PI*d);s+=w*pos(t+d).x;n+=w}return s/n};
   // amène une note à l'écran (bandeau)
-  zone.aller=q=>{const p=rl&&pts[q*3];if(p)rl.scrollTo({left:p.x-rl.clientWidth*.4,behavior:'smooth'})};
+  zone.aller=q=>{const p=rl&&pts[q*3];if(p)rl.scrollTo({left:p.x*K-rl.clientWidth*.4,behavior:'smooth'})};
   zone.debut=()=>{sysV=-1;off=null};
   zone.curseur=t=>{const a=pos(t);if(!a)return;cu.style.display='';
     let q=G.findIndex(g=>g.t0>t);q=q<0?G.length-1:Math.max(0,q-1);if(q!==ici||!$('.joue',zone)){$('.joue',zone)?.classList.remove('joue');$(`g.n[data-g="${q}"]`,zone)?.classList.add('joue');ici=q}
     cu.setAttribute('transform',`translate(${a.x} ${a.sys*H})`);const n=performance.now();
-    if(rl){if(!suit()||n-gR<2500){off=null;return}const but=Math.max(0,Math.min(rl.scrollWidth-rl.clientWidth,doux(t)-rl.clientWidth*.33));off=off==null?rl.scrollLeft-but:Math.abs(off)<.5?0:off*.88;rl.scrollLeft=but+off}
-    else if(a.sys!==sysV&&suit()&&n-geste>2500){sysV=a.sys;const b=zone.getBoundingClientRect(),ba=$('.barre',zone.parentNode);scrollTo({top:scrollY+b.top+a.sys*H*b.width/larg-(ba?ba.offsetHeight+4:12),behavior:'smooth'})}};
+    if(rl){if(!suit()||n-gR<2500){off=null;return}const but=Math.max(0,Math.min(rl.scrollWidth-rl.clientWidth,doux(t)*K-rl.clientWidth*.33));off=off==null?rl.scrollLeft-but:Math.abs(off)<.5?0:off*.88;rl.scrollLeft=but+off}
+    else if(a.sys!==sysV&&suit()&&n-geste>2500){sysV=a.sys;const pv=zone.closest('.peV');if(pv){pv.scrollTo({top:a.sys*H*zone.clientWidth/larg,behavior:'smooth'});return}const b=zone.getBoundingClientRect(),ba=$('.barre',zone.parentNode);scrollTo({top:scrollY+b.top+a.sys*H*b.width/larg-(ba?ba.offsetHeight+4:12),behavior:'smooth'})}};
 }
 
 /* ===== ÉCRANS ===== */
 let cur=null;const app=$('#app');
 const lireJson=async p=>JSON.parse(await(await FS.lire(p)).text()),ecrireJson=(p,o)=>FS.ecrire(p,new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
 async function accueil(){
-  stop();cur=null;let airs=[],f=[];if(FS.type==='drive')app.innerHTML='<p>Chargement des airs…</p>';
+  stop();cur=null;quitterSouffle();let airs=[],f=[];if(FS.type==='drive')app.innerHTML='<p>Chargement des airs…</p>';
   try{f=await FS.liste();if(FS.type==='drive')await Promise.allSettled(f.filter(p=>p.endsWith('/air.json')).map(p=>FS.lire(p)));for(const p of f)if(/^[^/]+\/air\.json$/.test(p))try{airs.push({...await lireJson(p),id:p.split('/')[0]})}catch(e){}}catch(e){dire('Lecture impossible : '+e.message)}
   airs.sort((a,b)=>a.titre.localeCompare(b.titre));const prof=reg.role==='prof';
   const st=attenteDossier?`<p><b>Dossier partagé « ${esc(attenteDossier.name)} »</b><br><span class="doux">Le navigateur demande de confirmer l’accès à chaque ouverture.</span></p><div class="ligne"><button class="p" id="sRep">Reconnecter</button><button id="sNon">Oublier ce dossier</button></div>`
-   :FS.type==='drive'?`<p><b>Airs du pupitre, sur Google Drive</b><br><span class="doux">Les airs viennent du dossier du professeur. Vos prises restent sur cet appareil.</span></p>${FS.alerte?`<p class="avert">Airs non actualisés : ${esc(FS.alerte)}.</p>`:''}<div class="ligne"><button id="dAct">Actualiser</button><button id="dNon">Ne plus utiliser ce dossier</button></div>`
-    :FS.type==='dossier'?`<p><b>Dossier partagé « ${esc(FS.nom)} »</b><br><span class="doux">Les airs et les prises sont enregistrés dans ce dossier.</span></p><div class="ligne"><button id="sAct">Actualiser</button><button id="sNon">Déconnecter</button></div>`
+   :FS.type==='drive'?`<p><b>Airs du pupitre, sur Google Drive</b><br><span class="doux">Les airs viennent du dossier du professeur. ${FS.envoi?'Les prises que vous gardez lui sont envoyées.':'Vos prises restent sur cet appareil.'}</span></p>${FS.alerte?`<p class="avert">Airs non actualisés : ${esc(FS.alerte)}.</p>`:''}<div class="ligne"><button id="dAct">Actualiser</button><button id="dNon">Ne plus utiliser ce dossier</button></div>`
+    :FS.type==='dossier'?`<p><b>Dossier partagé « ${esc(FS.nom)} »</b><br><span class="doux">${FS.separe?'Les airs sont dans « airs », les prises dans « eleves », avec un dossier par élève.':'Les airs et les prises sont enregistrés dans ce dossier.'}</span></p>${!FS.separe&&reg.lienCle?'<p class="avert">Ce dossier est partagé par lien : les prises des élèves y seraient lisibles. Choisissez plutôt le dossier principal, qui contient « airs » et « eleves ».</p>':''}<div class="ligne"><button id="sAct">Actualiser</button><button id="sNon">Déconnecter</button></div>`
    :`<p><b>Stockage : ce navigateur uniquement</b><br><span class="doux">${peutDossier?'Choisissez votre dossier Google Drive, synchronisé par Google Drive pour ordinateur, pour partager avec le pupitre.':'Ce navigateur ne peut pas ouvrir un dossier partagé. Utilisez Chrome ou Edge sur ordinateur, ou le lien envoyé par le professeur, ou échangez des fichiers avec Importer et Exporter.'}</span></p>${peutDossier?'<button class="p" id="sDos">Choisir le dossier partagé</button>':''}`;
   const avant=attenteDossier||!airs.length,carteS=`<section class="carte stock">${st}</section>`;
   app.innerHTML=`${avant?carteS:''}
-  <section class="carte"><h2>Les airs</h2>${airs.length?`<ul class="airs">${airs.map(a=>{const n=f.filter(p=>p.startsWith(a.id+'/prises/')&&p.endsWith('.json')).length;return`<li><button data-air="${esc(a.id)}"><span><b>${esc(a.titre)}</b><br><span class="doux">${esc(a.genre||'')}</span></span><span class="doux">${n} prise${n>1?'s':''}</span></button></li>`}).join('')}</ul>`:`<p>Aucun air pour l’instant. ${prof?'Ajoutez le premier ci-dessous.':'Le professeur doit d’abord enregistrer une référence (bouton Professeur en haut).'}</p>`}
+  <section class="carte"><h2>Les airs</h2>${airs.length?`<ul class="airs">${airs.map(a=>{const n=f.filter(p=>priseDe(p,a.id)&&p.endsWith('.json')).length;return`<li><button data-air="${esc(a.id)}"><span><b>${esc(a.titre)}</b><br><span class="doux">${esc(a.genre||'')}</span></span><span class="doux">${n} prise${n>1?'s':''}</span></button></li>`}).join('')}</ul>`:`<p>Aucun air pour l’instant. ${prof?'Ajoutez le premier ci-dessous.':'Le professeur doit d’abord enregistrer une référence (bouton Professeur en haut).'}</p>`}
   <div class="ligne" style="margin-top:14px"><button id="bImp">Importer un fichier du pupitre</button>${FS.type==='local'&&!airs.some(a=>a.id==='exemple')?'<button id="bEx">Essayer avec un exemple</button>':''}</div></section>
-  ${prof?`<section class="carte"><h3>Ajouter un air</h3><label class="champ"><span>Titre</span><input type="text" id="nT" maxlength="80"></label><label class="champ"><span>Genre (facultatif)</span><input type="text" id="nG" maxlength="60" placeholder="Marche 2/4, strathspey, reel…"></label><button class="p" id="nOk">Créer l’air</button></section>`:''}${avant?'':carteS}${prof&&FS.type!=='drive'?`<section class="carte"><details${reg.lienCle?'':' open'}><summary><b>Lien pour les téléphones des membres</b></summary>${location.protocol==='https:'||location.hostname==='localhost'?`<p class="doux">Les membres verront les airs de votre dossier Google Drive sans rien importer. Le dossier doit être partagé en lecture avec « Tous les utilisateurs disposant du lien ».</p><label class="champ"><span>Lien du dossier Google Drive</span><input type="text" id="lDos" value="${esc(reg.lienDos||'')}" autocomplete="off"></label><label class="champ"><span>Clé Google</span><input type="text" id="lCle" value="${esc(reg.lienCle||'')}" autocomplete="off"></label><button id="lOk">Vérifier et créer le lien</button><div id="lRes"></div>`:'<p>À préparer depuis l’app en ligne : ce fichier est ouvert sur votre ordinateur, et la clé Google ne fonctionne que depuis l’adresse du site.</p>'}</details></section>`:''}`;
+  ${prof?`<section class="carte"><h3>Ajouter un air</h3><label class="champ"><span>Titre</span><input type="text" id="nT" maxlength="80"></label><label class="champ"><span>Genre (facultatif)</span><input type="text" id="nG" maxlength="60" placeholder="Marche 2/4, strathspey, reel…"></label><button class="p" id="nOk">Créer l’air</button></section>`:''}${avant?'':carteS}${prof&&FS.type!=='drive'?`<section class="carte"><details${reg.lienCle?'':' open'}><summary><b>Lien pour les téléphones des membres</b></summary>${location.protocol==='https:'||location.hostname==='localhost'?`<p class="doux">Les membres verront les airs de votre dossier Google Drive sans rien importer. Le dossier « airs », et lui seul, doit être partagé en lecture avec « Tous les utilisateurs disposant du lien ».</p><label class="champ"><span>Lien du dossier « airs » sur Google Drive</span><input type="text" id="lDos" value="${esc(reg.lienDos||'')}" autocomplete="off"></label><label class="champ"><span>Clé Google</span><input type="text" id="lCle" value="${esc(reg.lienCle||'')}" autocomplete="off"></label><label class="champ"><span>Script de réception des prises (facultatif)</span><input type="text" id="lScr" value="${esc(reg.lienScr||'')}" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label><p class="doux">Avec ce script, les prises gardées par les élèves arrivent dans votre dossier « eleves ».</p><button id="lOk">Vérifier et créer le lien</button><div id="lRes"></div>`:'<p>À préparer depuis l’app en ligne : ce fichier est ouvert sur votre ordinateur, et la clé Google ne fonctionne que depuis l’adresse du site.</p>'}</details></section>`:''}`;
   const on=(i,g)=>{const e=$(i);if(e)e.onclick=g};
-  on('#dAct',async()=>{await FS.carte(true);await accueil();if(!FS.alerte)dire('Airs à jour.')});on('#dNon',()=>confirm('Ne plus afficher les airs de ce dossier ? Vos prises sont conservées.')&&quitterDrive());
+  on('#dAct',async()=>{await FS.carte(true);await accueil();if(!FS.alerte)dire('Airs à jour.');envoyerEtDire()});on('#dNon',()=>confirm('Ne plus afficher les airs de ce dossier ? Vos prises sont conservées.')&&quitterDrive());
   on('#lOk',async()=>{const t=$('#lDos').value.trim(),id=(t.match(/folders\/([\w-]{10,})/)||t.match(/[?&]id=([\w-]{10,})/)||t.match(/^([\w-]{10,})$/)||[])[1],cle=$('#lCle').value.trim(),z=$('#lRes');
-    if(!id)return dire('Collez le lien du dossier Google Drive.');if(!/^[\w-]{20,}$/.test(cle))return dire('Collez la clé Google (elle commence en général par AIza).');z.innerHTML='<p>Vérification…</p>';
-    try{const{C,prises}=await carteDrive({id,cle}),n=Object.keys(C).filter(p=>p.endsWith('air.json')).length,url=location.origin+location.pathname+'#'+new URLSearchParams({drive:id,cle});reg.lienDos=t;reg.lienCle=cle;garder();
+    if(!id)return dire('Collez le lien du dossier Google Drive.');if(!/^[\w-]{20,}$/.test(cle))return dire('Collez la clé Google (elle commence en général par AIza).');const ts=$('#lScr').value.trim(),envoi=(ts.match(/\/s\/([\w-]{20,})\/exec/)||[])[1];if(ts&&!envoi)return dire('L’adresse du script doit se terminer par /exec.');z.innerHTML='<p>Vérification…</p>';
+    try{const{C,prises}=await carteDrive({id,cle}),n=Object.keys(C).filter(p=>p.endsWith('air.json')).length,url=location.origin+location.pathname+'#'+new URLSearchParams({drive:id,cle,...(envoi?{envoi}:{})});if(envoi){const s=await appelScript(envoi);if(s.app!=='pibmaster')throw Error('ce script n’est pas celui de Pibmaster')}reg.lienDos=t;reg.lienCle=cle;reg.lienScr=ts;garder();
       const p0=Object.keys(C).find(p=>p.endsWith('air.json'));if(p0)await appelDrive('/'+C[p0].id,{alt:'media'},cle);
-      z.innerHTML=`<p><b>${n?`Accès vérifié : ${n} air${n>1?'s':''} dans le dossier.`:'Le dossier est accessible, mais il ne contient aucun air pour l’instant.'}</b></p>${prises?'<p class="avert">Ce dossier contient aussi des prises d’élèves : toute personne qui a le lien peut les télécharger. Préférez un dossier réservé aux airs.</p>':''}
+      z.innerHTML=`<p><b>${n?`Accès vérifié : ${n} air${n>1?'s':''} dans le dossier.`:'Le dossier est accessible, mais il ne contient aucun air pour l’instant.'} ${envoi?'La réception des prises fonctionne.':''}</b></p>${prises?'<p class="avert">Ce dossier contient aussi des prises d’élèves : toute personne qui a le lien peut les télécharger. Ne partagez qu’un dossier réservé aux airs.</p>':''}
       <label class="champ"><span>Lien à envoyer aux membres</span><textarea id="lUrl" readonly rows="3">${esc(url)}</textarea></label><div class="ligne"><button class="p" id="lCop">Copier le lien</button></div><p class="doux">Ne le publiez pas : il donne accès à tout le dossier.</p>`;
       $('#lCop').onclick=async()=>{try{await navigator.clipboard.writeText(url);dire('Lien copié.')}catch(e){$('#lUrl').select();dire('Copiez le lien sélectionné.')}}}
     catch(e){z.innerHTML=`<p class="avert">Vérification impossible : ${esc(e.message)}.</p>`}});
   on('#sDos',choisirDossier);on('#sRep',reprendreDossier);on('#sNon',quitterDossier);on('#sAct',accueil);on('#bEx',exemple);on('#bImp',()=>choisirFichier('.pupitre,.json',importer));
-  on('#nOk',async()=>{const t=$('#nT').value.trim();if(!t)return dire('Indiquez un titre.');let id=slug(t),k=2;while(f.some(p=>p.startsWith(id+'/')))id=slug(t)+'-'+k++;
+  on('#nOk',async()=>{const t=$('#nT').value.trim();if(!t)return dire('Indiquez un titre.');let id=slug(t),k=2;if(id==='airs'||id==='eleves')id+='-1';while(f.some(p=>p.startsWith(id+'/')))id=slug(t)+'-'+k++;
     try{await ecrireJson(id+'/air.json',{titre:t,genre:$('#nG').value.trim(),seuil:SEUIL});ouvrir(id)}catch(e){dire('Écriture impossible : '+e.message)}});
-  $$('[data-air]').forEach(b=>b.onclick=()=>ouvrir(b.dataset.air));
+  if(FS.type==='local'&&!prof&&enLigne)app.insertAdjacentHTML('beforeend',`<section class="carte"><details${installee&&!airs.length?' open':''}><summary><b>J’ai un lien du professeur</b></summary><label class="champ"><span>Collez le lien reçu</span><input type="text" id="cL" autocomplete="off"></label><button id="cOk">Afficher les airs du pupitre</button></details></section>`);
+  on('#cOk',()=>{const L=lienDrive($('#cL').value.trim());if(!L)return dire('Ce lien n’est pas complet. Copiez-le en entier depuis le message du professeur.');localStorage.setItem('pupitre-drive',JSON.stringify(L));FS=Drive(L);adresseIos(L);accueil()});
+  app.insertAdjacentHTML('beforeend','<section class="carte stock"><p><b>À la cornemuse : régularité du souffle</b><br><span class="doux">Enregistrez un morceau complet et voyez où la pression monte ou baisse.</span></p><button class="p" id="bSou">Contrôler mon souffle</button></section><section class="carte" id="inst" hidden></section>');$('#bSou').onclick=pageSouffle;majInstall();
+  $$('[data-air]').forEach(b=>b.onclick=()=>ouvrir(b.dataset.air));envoyerEtDire();
 }
 async function ouvrir(id){
-  stop();if(cur?.pdf)URL.revokeObjectURL(cur.pdf);if(cur?.url)URL.revokeObjectURL(cur.url);if(cur?.essai)URL.revokeObjectURL(cur.essai.url);if(cur?.prise)URL.revokeObjectURL(cur.prise.url);
+  stop();quitterSouffle();if(cur?.pdf)URL.revokeObjectURL(cur.pdf);if(cur?.url)URL.revokeObjectURL(cur.url);if(cur?.essai)URL.revokeObjectURL(cur.essai.url);if(cur?.prise)URL.revokeObjectURL(cur.prise.url);
   try{const air={...await lireJson(id+'/air.json'),id},f=await FS.liste();reglerGamme(air.armure||3);cur={air,f};
     if(f.includes(id+'/reference.wav')){app.innerHTML='<p>Analyse de la référence…</p>';const b=await FS.lire(id+'/reference.wav');cur.url=URL.createObjectURL(b);cur.x=await decoder(b);
       if(f.includes(id+'/partition.musicxml'))try{const txt=await(await FS.lire(id+'/partition.musicxml')).text(),a=lirePartition(txt,true,air.partie),b=lirePartition(txt,false,air.partie),t=air.tempo||a.tempo;
@@ -718,20 +920,23 @@ function proposition(){
   <div class="ligne"><button id="ecC">Écouter la version corrigée</button><button data-cor="1">L’adopter pour les élèves</button></div><p class="doux">Sans action de votre part, les élèves gardent votre enregistrement.</p></div>`}
 function pageAir(){
   const{air,ref}=cur,distant=FS.type==='drive'&&FS.distant(air.id),prof=reg.role==='prof'&&!distant,vide=ref&&ref.groupes.length<3;
-  app.innerHTML=`<button id="ret">← Tous les airs</button><h2 style="margin-top:14px">${esc(air.titre)}</h2>${air.genre?`<p class="doux">${esc(air.genre)}</p>`:''}${distant&&reg.role==='prof'?'<p class="avert">Cet air vient du dossier Google Drive. Pour le modifier, ouvrez l’app sur l’ordinateur relié à ce dossier.</p>':''}
+  app.innerHTML=`<button id="ret">← Tous les airs</button><h2 style="margin-top:14px">${esc(air.titre)}</h2>${air.genre?`<p class="doux">${esc(air.genre)}</p>`:''}${prof?`<button id="tM">Modifier le titre</button><form id="tF" class="carte" hidden><label class="champ"><span>Titre</span><input type="text" id="tT" maxlength="80" value="${esc(air.titre)}"></label><label class="champ"><span>Genre (facultatif)</span><input type="text" id="tG" maxlength="60" value="${esc(air.genre||'')}"></label><div class="ligne"><button class="p" type="submit">Enregistrer</button><button type="button" id="tN">Annuler</button></div></form>`:''}${distant&&reg.role==='prof'?'<p class="avert">Cet air vient du dossier Google Drive. Pour le modifier, ouvrez l’app sur l’ordinateur relié à ce dossier.</p>':''}
   <section class="carte"><h3>Référence du professeur</h3>${ref?`${ref.cornemuse?'<p class="avert">Cet enregistrement semble fait à la cornemuse (une octave au-dessus du practice). L’analyse n’est prévue que pour le practice.</p>':''}${cur.rate?'<p class="avert">La partition et l’enregistrement ne correspondent pas (trop peu de notes retrouvées). La portée montre seulement les notes entendues.</p>':''}${prof&&ref.cale!=null?`<p>${cur.parties?.length>1?`<label class="champ"><span>Partie de la partition</span><select id="partie">${cur.parties.map(x=>`<option value="${esc(x.id)}" ${x.id===cur.partie.id?'selected':''}>${esc(x.nom)} (${x.notes-x.orn} notes)</option>`).join('')}</select></label>`:''}Partition calée sur ${air.synth?'le son de synthèse':'l’enregistrement'} : <b>${ref.cale} %</b> des notes retrouvées.</p>${ref.ecarts.length?`<details><summary>${ref.ecarts.length} écart${ref.ecarts.length>1?'s':''} de notes entre la partition et l’enregistrement</summary><ul>${ref.ecarts.slice(0,40).map(e=>`<li>Mesure ${e.mes} : ${esc(e.msg)}</li>`).join('')}</ul></details>`:''}${(n=>n?`<p class="doux">${n} ornement${n>1?'s':''} de la partition n’${n>1?'ont':'a'} pas été entendu${n>1?'s':''} clairement par l’app dans cette référence : l’élève n’y sera pas pénalisé.</p>`:'')(ref.groupes.filter(g=>g.flou?.includes('orn')).length)}`:''}${cur.mixte?.length?`<p class="avert">La partition mélange ${esc(cur.mixte.join(' et '))} naturel et bémol. L’app ne distingue pas les deux : une confusion entre eux ne sera pas signalée.</p>`:''}${prof&&cur.naturel?'<p class="avert">La partition indique Ré♭ ou Sol♭, mais l’enregistrement les joue naturels. L’élève sera comparé à l’enregistrement.</p>':''}${vide?'<p class="avert">Très peu de notes ont été reconnues. Vérifiez que l’enregistrement est bien fait au practice, sans bourdon ni bruit de fond.</p>':''}
    ${prof&&ref.cale!=null&&!air.synth?proposition():''}
-   <div class="ligne barre${bandeau()?' libre':''}"><button class="p" id="ecR">Écouter</button><label><span class="gd">Vitesse</span><select id="vit" aria-label="Vitesse"><option value=".5">50 %</option><option value=".75">75 %</option><option value="1" selected>100 %</option></select></label>${cur.temps?'<label><input type="checkbox" id="metro"> Métronome</label>':''}</div><div id="pR" style="margin-top:8px"></div><div class="ligne options" style="margin-top:8px"><div class="choix" role="group" aria-label="Affichage de la partition"><button data-vue="bandeau" aria-pressed="${bandeau()}">Bandeau</button><button data-vue="page" aria-pressed="${!bandeau()}">Page</button></div><label><input type="checkbox" id="suivre" ${reg.fixe?'':'checked'}> Défilement</label><span class="doux">Touchez une note pour démarrer à cet endroit.</span></div>`:'<p>Pas encore d’enregistrement de référence.</p>'}
+   <div class="ligne barre${bandeau()?' libre':''}"><button class="p" id="ecR">Écouter</button><label><span class="gd">Vitesse</span><select id="vit" aria-label="Vitesse"><option value=".5">50 %</option><option value=".75">75 %</option><option value="1" selected>100 %</option></select></label><button id="peR">⛶ Plein écran</button>${cur.temps?'<label><input type="checkbox" id="metro"> Métronome</label>':''}</div><div id="pR" style="margin-top:8px"></div><div class="ligne options" style="margin-top:8px"><div class="choix" role="group" aria-label="Affichage de la partition"><button data-vue="bandeau" aria-pressed="${bandeau()}">Bandeau</button><button data-vue="page" aria-pressed="${!bandeau()}">Page</button></div><label><input type="checkbox" id="suivre" ${reg.fixe?'':'checked'}> Défilement</label><span class="doux">Touchez une note pour démarrer à cet endroit.</span></div>`:'<p>Pas encore d’enregistrement de référence.</p>'}
    ${prof?`${cur.xml?'':`<label class="champ"><span>Armure</span><select id="arm">${[[3,'3 bémols (Ré et Sol naturels)'],[4,'4 bémols (Ré♭)'],[5,'5 bémols (Ré♭ et Sol♭)']].map(([k,t])=>`<option value="${k}" ${k===(air.armure||3)?'selected':''}>${t}</option>`).join('')}</select></label>`}${ref&&ref.cale==null?`<label class="champ"><span>Durée maximale d’une note d’ornement : <output id="sO">${air.seuil||SEUIL}</output> ms</span><input type="range" id="sS" min="25" max="120" step="5" value="${air.seuil||SEUIL}"></label><p class="doux">Vérifiez la portée. Si des ornements apparaissent comme de grosses notes, augmentez ; si des notes courtes de l’air deviennent des ornements, diminuez.</p>`:''}
    <h3 style="margin-top:18px">${ref?'Remplacer la référence':'Enregistrer la référence'}</h3><p class="doux">Au practice, dans une pièce calme, micro à 30 cm environ.</p>${blocMicro('mR','Enregistrer')}<div class="ligne" style="margin-top:10px"><button id="iR">Importer un fichier audio</button><button id="xA">Exporter cet air</button><button class="danger" id="dA">Supprimer cet air</button></div>`:''}</section>
   ${ref&&!prof?`<section class="carte"><h3>À vous de jouer</h3><label class="champ"><span>Votre nom</span><input type="text" id="nom" value="${esc(reg.nom)}" maxlength="40"></label>${blocMicro('mE','S’enregistrer')}
-   <p><label><input type="checkbox" id="casque"> Entendre la référence en jouant (casque obligatoire)</label></p><button id="iE">Importer un fichier audio</button><p class="doux">Vous pouvez jouer plus lentement que le professeur, ou seulement un passage.</p></section>`:''}
+   <p><label><input type="checkbox" id="casque"> Entendre la référence en jouant (casque obligatoire)</label></p><button id="iE">Importer un fichier audio</button><p class="doux">La partition s’ouvre en grand et avance avec vous pendant que vous jouez. Vous pouvez jouer plus lentement que le professeur, ou seulement un passage.</p></section>`:''}
   <section class="carte"><h3>Partition</h3>${cur.pdf?'<iframe id="pdf" title="Partition PDF" style="width:100%;height:70vh;border:1px solid var(--trait)"></iframe><p><a class="bouton" id="pdfL" target="_blank" style="color:inherit;text-decoration:none">Ouvrir le PDF</a></p>':'<p class="doux">Aucune partition PDF jointe à cet air.</p>'}
   ${prof?`<div class="ligne" style="margin-top:10px"><button id="iP">${cur.pdf?'Remplacer le PDF':'Joindre un PDF'}</button><button id="iX">${cur.xml?'Remplacer la partition MusicXML':'Importer une partition MusicXML'}</button>${cur.xml?'<button id="sX">Retirer la partition MusicXML</button>':''}</div><p class="doux">Le MusicXML (MuseScore : Fichier, Exporter) donne les notes et les ornements exacts. L’app le cale sur l’enregistrement du professeur, qui donne le son et le rythme. Sans enregistrement, elle joue un son de synthèse en attendant. Le PDF est seulement affiché.</p>`:''}</section>
   <div id="res"></div><section class="carte" id="hist"></section>`;
   if(cur.pdf){$('#pdfL').href=cur.pdf;if(innerWidth>700)$('#pdf').src=cur.pdf}
   if($('#partie'))$('#partie').onchange=async e=>{try{const id=e.target.value;if(air.synth){const p=lirePartition(await(await FS.lire(air.id+'/partition.musicxml')).text(),true,id);reglerGamme(p.cle,p.reb,p.solb);await FS.ecrire(air.id+'/reference.wav',wav(synthese(enSequence(p.notes,air.tempo||p.tempo))))}
     await majAir({partie:id});ouvrir(air.id)}catch(x){dire('Changement impossible : '+x.message)}};
+  if(prof){const f=$('#tF'),voir=v=>{f.hidden=!v;$('#tM').hidden=v;if(v)$('#tT').focus()};$('#tM').onclick=()=>voir(true);$('#tN').onclick=()=>{f.reset();voir(false)};
+    f.onsubmit=async e=>{e.preventDefault();const titre=$('#tT').value.trim(),av={titre:air.titre,genre:air.genre};if(!titre)return dire('Indiquez un titre.');if(enreg)return dire('Arrêtez d’abord l’enregistrement.');
+      try{await majAir({titre,genre:$('#tG').value.trim()});stop();pageAir();if(cur.prise?.res)resultat();dire('Titre modifié.')}catch(x){Object.assign(air,av);dire('Écriture impossible : '+x.message)}}}
   if($('#ecC'))$('#ecC').onclick=e=>bascule(e.target,()=>{const z=$('#pR'),k=cur.essai??=(()=>{const c=corriger(cur.x,cur.ref);return c&&{url:URL.createObjectURL(wav(c.x)),G:c.groupes}})();
     if(!k){dire('La version corrigée n’a pas pu être préparée.');return setTimeout(stop,0)}
     const G=cur.ref.groupes,C=k.G,vers=t=>{let q=C.findIndex(g=>g.t0>t);q=q<0?C.length-1:Math.max(0,q-1);return G[q].t0+(G[q].t1-G[q].t0)*Math.max(0,Math.min(1,(t-C[q].t0)/(C[q].t1-C[q].t0)))};
@@ -746,19 +951,20 @@ function pageAir(){
       dire(`Partie « ${p.partie.nom} » : ${p.nb} notes et ${p.orn} notes d’ornement lues${p.hors?`, ${p.hors} hors de l’étendue du practice ignorées`:''}.`)}catch(e){dire('Partition illisible : '+e.message)}});
     if($('#sX'))$('#sX').onclick=async()=>{if(!confirm('Retirer la partition MusicXML ? L’enregistrement est conservé.'))return;try{await FS.suppr(air.id+'/partition.musicxml');ouvrir(air.id)}catch(e){dire('Suppression impossible : '+e.message)}}}
   $('#ret').onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');if(!cur.prise?.info.neuf||confirm('Votre prise n’est pas gardée. Quitter quand même ?'))accueil()};
-  if(ref){const z=$('#pR'),dep=(t=0)=>bascule($('#ecR'),()=>{z.debut();if(bandeau())z.scrollIntoView({block:'nearest',behavior:'smooth'});return jouer(cur.url,t,1e9,{vitesse:+$('#vit').value,cur:z.curseur,temps:cur.temps})});z.dessin=()=>portee(z,ref,null,q=>{stop();dep(Math.max(0,ref.groupes[q].t0-.05))});z.dessin();
-    $('#suivre').onchange=e=>{reg.fixe=!e.target.checked;garder()};$$('[data-vue]').forEach(b=>b.onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');stop();reg.vue=b.dataset.vue;garder();const y=scrollY;pageAir();if(cur.prise?.res)resultat();scrollTo(0,y)});$('#ecR').onclick=()=>dep()}
+  if(ref){const z=$('#pR'),dep=(t=0)=>bascule($('#ecR'),()=>{z.debut();if(bandeau()&&!plein)z.scrollIntoView({block:'nearest',behavior:'smooth'});return jouer(cur.url,t,1e9,{vitesse:+$('#vit').value,cur:t=>z.curseur(t),temps:cur.temps})});$('#peR').onclick=()=>{ouvrirPlein([$('#mE'),$('#ecR').parentNode,$('#casque')?.parentNode,z.nextElementSibling],z,()=>z.dessin())};z.dessin=()=>portee(z,ref,null,q=>{stop();dep(Math.max(0,ref.groupes[q].t0-.05))});z.dessin();
+    $('#suivre').onchange=e=>{reg.fixe=!e.target.checked;garder()};$$('[data-vue]').forEach(b=>b.onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');stop();if(plein){reg.vuePE=b.dataset.vue;garder();majVue();z.dessin();return}reg.vue=b.dataset.vue;garder();const y=scrollY;pageAir();if(cur.prise?.res)resultat();scrollTo(0,y)});$('#ecR').onclick=()=>dep()}
   if(prof){const recu=async b=>{if(ref&&!air.synth&&!confirm('Remplacer la référence actuelle ?'))return;try{const x=await decoder(b);await FS.ecrire(air.id+'/reference.wav',wav(x));if(air.synth)await majAir({synth:false});ouvrir(air.id)}catch(e){dire('Enregistrement impossible : '+e.message)}};
     brancherMicro('mR',recu);$('#iR').onclick=()=>choisirFichier('audio/*,video/mp4,video/webm,.m4a,.mp4',recu);
     $('#xA').onclick=()=>exporter([air.id+'/air.json',air.id+'/reference.wav',air.id+'/partition.pdf',air.id+'/partition.musicxml'],air.id);
-    $('#dA').onclick=async()=>{if(!confirm(`Supprimer « ${air.titre} » et toutes ses prises ?`))return;try{for(const p of cur.f.filter(p=>p.startsWith(air.id+'/')))await FS.suppr(p)}catch(e){dire('Suppression incomplète : '+e.message)}accueil()};
+    $('#dA').onclick=async()=>{if(!confirm(`Supprimer « ${air.titre} » et toutes ses prises ?`))return;try{for(const p of cur.f.filter(p=>p.startsWith(air.id+'/')||priseDe(p,air.id)))await FS.suppr(p)}catch(e){dire('Suppression incomplète : '+e.message)}accueil()};
     if(ref&&$('#sS')){const s=$('#sS');s.oninput=()=>{$('#sO').value=s.value;ref.seuil=+s.value;ref.groupes=grouper(ref.ev,ref.seuil);stop();$('#pR').dessin()};s.onchange=async()=>{air.seuil=+s.value;const{id,...a}=air;try{await ecrireJson(id+'/air.json',a)}catch(e){dire('Écriture impossible : '+e.message)}if(cur.prise)rafraichir()}}
   }else if(ref){const nom=$('#nom');nom.onchange=()=>{reg.nom=nom.value.trim();garder()};
     const recu=b=>prise(b,{membre:reg.nom||'Sans nom',date:new Date().toISOString(),neuf:true});
-    brancherMicro('mE',recu,()=>$('#casque').checked?cur.url:null);$('#iE').onclick=()=>choisirFichier('audio/*,video/mp4,video/webm,.m4a,.mp4',recu)}
+    brancherMicro('mE',recu,()=>$('#casque').checked?cur.url:null);{const rb=$('#mE .rec'),dem=rb.onclick;rb.onclick=()=>{if(!enreg&&!plein&&$('#suivre').checked)$('#peR').onclick();return dem()}}$('#iE').onclick=()=>choisirFichier('audio/*,video/mp4,video/webm,.m4a,.mp4',recu)}
   historique();
 }
 async function prise(blob,info){
+  fermerPlein();
   const c=cur,z=$('#res');z.innerHTML='<section class="carte"><p>Analyse en cours…</p></section>';z.scrollIntoView({behavior:'smooth'});
   try{const x=await decoder(blob);if(c!==cur)return;const w=info.neuf?wav(x):blob;if(cur.prise)URL.revokeObjectURL(cur.prise.url);cur.prise={x,wav:w,url:URL.createObjectURL(w),info};await calcul();if(c===cur)resultat()}
   catch(e){z.innerHTML='';dire('Analyse impossible : '+e.message)}
@@ -776,12 +982,12 @@ function resultat(){
   <div class="scores">${sc('note','Notes justes')}${sc('rythme','Rythme')}${sc('orn','Ornements')}</div>
   <p>${bilan?`À travailler en priorité : <b>${{note:'les notes',orn:'les ornements',rythme:'le rythme'}[bilan]}</b>. `:'<b>Aucune erreur détectée, bravo.</b> '}Tempo : ${r.tempo} % de celui de la référence${r.derive?`, et il ${r.derive} en cours de route`:''}.${b-a+1<tot?` Passage joué : notes ${a+1} à ${b+1} sur ${tot}.`:''}</p>
   ${fauxDeg.map(k=>`<p class="avert"><b>${NOMS[reg.lang][k]}</b> : le vôtre est environ un demi-ton trop ${me.haut[k]>mr.haut[k]?'haut':'bas'} par rapport au professeur. Vérifiez le doigté de cette note.</p>`).join('')}
-  <div class="ligne"><button id="ecM">Écouter la prise</button>${p.info.neuf?'<button class="p" id="gar">Garder cette prise</button>':''}<button id="exP">Exporter la prise</button></div>
+  <div class="ligne"><button id="ecM">Écouter la prise</button><button id="peM">⛶ Plein écran</button>${p.info.neuf?`<button class="p" id="gar">${FS.envoi&&FS.distant(cur.air.id)?'Garder et envoyer au professeur':'Garder cette prise'}</button>`:''}<button id="exP">Exporter la prise</button></div>
   <div id="pM" style="margin-top:14px"></div>
   <p class="doux">Portée : les notes du professeur. Croix rouge : note jouée à la place. Barre grise : durée attendue ; barre du dessous : la vôtre, ramenée à votre tempo.</p>
   ${r.erreurs.length?`<div class="ligne" id="fil">${[['','Tout',r.erreurs.length],['note','Notes',cpt('note')],['rythme','Rythme',cpt('rythme')],['orn','Ornements',cpt('orn')]].map(([k,t,n])=>`<button class="filtre" data-f="${k}" aria-pressed="${!k}">${t} (${n})</button>`).join('')}</div><ul class="erreurs">${r.erreurs.map((e,i)=>`<li data-g="${e.g}" data-t="${e.type}"><span class="tag t-${e.type}">${LETTRE[e.type]}</span><span><b>${esc(e.msg)}</b><br><span class="doux">Note ${e.g+1}. ${esc(e.aide)}</span></span><button class="ec" data-i="${i}">Comparer</button></li>`).join('')}</ul>`:''}</section>`;
   const pm=$('#pM'),marque=(q,def)=>{$$('.sel',z).forEach(e=>e.classList.remove('sel'));$(`g.n[data-g="${q}"]`,pm)?.classList.add('sel');if(!def)pm.aller(q);const l=$$(`.erreurs li[data-g="${q}"]`,z);l.forEach(e=>e.classList.add('sel'));if(def)l.find(e=>!e.hidden)?.scrollIntoView({block:'nearest',behavior:'smooth'})};
-  portee(pm,ref,r,q=>{marque(q,true)});
+  pm.dessin=()=>portee(pm,ref,r,q=>{marque(q,!plein);if(plein){const m=r.erreurs.filter(e=>e.g===q).map(e=>e.msg);if(m.length)dire(m.join('. '))}});pm.dessin();$('#peM').onclick=()=>ouvrirPlein([$('#ecM')],pm,()=>pm.dessin());
   // temps élève -> temps professeur, pour le curseur
   const an=r.notes.map((n,q)=>n.main?[n.debut,ref.groupes[q].t0]:null).filter(Boolean);
   const versRef=t=>{let i=an.findIndex(p=>p[0]>t);if(i<0)i=an.length-1;if(i<1)i=1;const A=an[i-1],B=an[i];return A[1]+(B[1]-A[1])*(t-A[0])/(B[0]-A[0]||1)};
@@ -793,29 +999,117 @@ function resultat(){
     bascule(bt,async()=>{const jeton=stopJeton=Symbol();pm.debut();dire('Professeur');await jouer(cur.url,Math.max(0,G[i].t0-.05),G[j].t1,{cur:pm.curseur});if(stopJeton!==jeton)return;
       await new Promise(z=>setTimeout(z,350));if(stopJeton!==jeton||!n1.main)return;pm.debut();dire('Vous');bt.dataset.lit='Comparer';const l=jouer(p.url,Math.max(0,n1.debut-.05),(n2.main||n1.main).t1,{cur:curM});bt.textContent='Arrêter';await l})});
   $$('.filtre',z).forEach(f=>f.onclick=()=>{$$('.filtre',z).forEach(o=>o.setAttribute('aria-pressed',o===f));$$('.erreurs li',z).forEach(l=>l.hidden=!!f.dataset.f&&l.dataset.t!==f.dataset.f);$$('.erreurs li',z).forEach(l=>l.style.display=l.hidden?'none':'')});
-  const noms=()=>{const d=p.info.date.replace(/[:.]/g,'-').slice(0,19);return p.info.base||(p.info.base=`${cur.air.id}/prises/${slug(p.info.membre)}__${d}`)};
-  const sauver=async()=>{const base=noms();await FS.ecrire(base+'.wav',p.wav);await ecrireJson(base+'.json',{membre:p.info.membre,date:p.info.date,scores:r.scores,tempo:r.tempo,erreurs:r.erreurs.length,niveau:reg.niveau});p.info.neuf=false;cur.f=await FS.liste();$('#gar')?.remove();historique()};
-  if($('#gar'))$('#gar').onclick=async()=>{if(p.info.membre==='Sans nom'&&reg.nom)p.info.membre=reg.nom;try{await sauver();dire('Prise enregistrée.')}catch(e){dire('Écriture impossible : '+e.message)}};
+  const noms=()=>{const d=p.info.date.replace(/[:.]/g,'-').slice(0,19);return p.info.base||(p.info.base=`eleves/${slug(p.info.membre)}/${cur.air.id}__${d}`)};
+  const sauver=async partage=>{navigator.storage?.persist?.().catch(()=>{});const base=noms();await FS.ecrire(base+'.wav',p.wav);await ecrireJson(base+'.json',{membre:p.info.membre,...(partage?{partage:true}:{}),air:cur.air.titre,date:p.info.date,scores:r.scores,tempo:r.tempo,erreurs:r.erreurs.length,niveau:reg.niveau});p.info.neuf=false;cur.f=await FS.liste();if(partage||!(FS.envoi&&FS.distant(cur.air.id)))$('#gar')?.remove();historique()};const aEnvoyer=!!FS.envoi&&FS.distant(cur.air.id);
+  if($('#gar'))$('#gar').onclick=async()=>{if(p.info.membre==='Sans nom'&&reg.nom)p.info.membre=reg.nom;if(aEnvoyer&&p.info.membre==='Sans nom'){dire('Indiquez votre nom avant d’envoyer la prise.');$('#nom')?.focus();return}
+    try{if(p.info.base&&aEnvoyer&&!p.info.base.startsWith(`eleves/${slug(p.info.membre)}/`)){const v=p.info.base;p.info.base='';for(const x of['.wav','.json'])await FS.suppr(v+x)}await sauver(aEnvoyer);if(aEnvoyer){dire('Envoi au professeur…');envoyerEtDire()}else dire('Prise enregistrée.')}catch(e){dire('Écriture impossible : '+e.message)}};
   $('#exP').onclick=async()=>{try{if(p.info.neuf)await sauver();exporter([noms()+'.wav',noms()+'.json'],slug(p.info.membre)+'-'+cur.air.id)}catch(e){dire('Export impossible : '+e.message)}};
 }
 let stopJeton=null; // toute action de l'utilisateur interrompt l'enchaînement professeur puis élève
 document.addEventListener('click',()=>{stopJeton=null},true);
 async function historique(){
-  const c=cur,h=$('#hist'),pre=c.air.id+'/prises/',L=[];
-  for(const p of c.f.filter(p=>p.startsWith(pre)&&p.endsWith('.json')))try{L.push({...await lireJson(p),base:p.slice(0,-5)})}catch(e){}
+  const c=cur,h=$('#hist'),L=[];
+  for(const p of c.f.filter(p=>priseDe(p,c.air.id)&&p.endsWith('.json')))try{L.push({...await lireJson(p),base:p.slice(0,-5)})}catch(e){}
   if(c!==cur||!h.isConnected)return;L.sort((a,b)=>b.date.localeCompare(a.date));const v=x=>x==null?'–':esc(x)+' %';
-  h.innerHTML=`<h3>Prises enregistrées</h3>${L.length?`<div class="defil"><table class="prises"><tr><th>Membre</th><th>Date</th><th>Notes</th><th>Rythme</th><th>Orn.</th><th></th></tr>${L.map((p,i)=>`<tr><td>${esc(p.membre)}</td><td>${new Date(p.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'})}</td><td data-l="Notes">${v(p.scores?.note)}</td><td data-l="Rythme">${v(p.scores?.rythme)}</td><td data-l="Orn.">${v(p.scores?.orn)}</td><td><div class="ligne"><button data-o="${i}">Ouvrir</button><button class="danger" data-s="${i}">Supprimer</button></div></td></tr>`).join('')}</table></div>`:'<p class="doux">Aucune prise pour cet air.</p>'}`;
+  h.innerHTML=`<h3>Prises enregistrées</h3>${L.length?`<div class="defil"><table class="prises"><tr><th>Membre</th><th>Date</th><th>Notes</th><th>Rythme</th><th>Orn.</th><th></th></tr>${L.map((p,i)=>`<tr><td>${esc(p.membre)}${FS.envoi&&FS.distant(c.air.id)&&p.partage?`<br><span class="doux">${p.envoye?'Envoyée':'À envoyer'}</span>`:''}</td><td>${new Date(p.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'})}</td><td data-l="Notes">${v(p.scores?.note)}</td><td data-l="Rythme">${v(p.scores?.rythme)}</td><td data-l="Orn.">${v(p.scores?.orn)}</td><td><div class="ligne"><button data-o="${i}">Ouvrir</button><button class="danger" data-s="${i}">Supprimer</button></div></td></tr>`).join('')}</table></div>`:'<p class="doux">Aucune prise pour cet air.</p>'}`;
   $$('[data-o]',h).forEach(b=>b.onclick=async()=>{const p=L[b.dataset.o];if(!cur.ref)return dire('Il manque la référence.');try{prise(await FS.lire(p.base+'.wav'),{...p,neuf:false})}catch(e){dire('Prise illisible : '+e.message)}});
-  $$('[data-s]',h).forEach(b=>b.onclick=async()=>{const p=L[b.dataset.s];if(!confirm(`Supprimer la prise de ${p.membre} ?`))return;try{await FS.suppr(p.base+'.json');await FS.suppr(p.base+'.wav')}catch(e){dire('Suppression incomplète : '+e.message)}c.f=await FS.liste();historique()});
+  $$('[data-s]',h).forEach(b=>b.onclick=async()=>{const p=L[b.dataset.s];if(!confirm(`Supprimer la prise de ${p.membre} ?${p.envoye&&FS.type==='drive'?' Le professeur garde la sienne.':''}`))return;try{await FS.suppr(p.base+'.json');await FS.suppr(p.base+'.wav')}catch(e){dire('Suppression incomplète : '+e.message)}c.f=await FS.liste();historique()});
 }
 const b64=b=>new Promise((ok,ko)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b)});
 async function exporter(ps,nom){try{const o={format:'pupitre-cornemuse',fichiers:{}};for(const p of ps)if(p.endsWith('.json')||(await FS.liste()).includes(p))o.fichiers[p]=await b64(await FS.lire(p));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)]));a.download=nom+'.pupitre';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}catch(e){dire('Export impossible : '+e.message)}}
 async function importer(f){try{const o=JSON.parse(await f.text());if(o.format!=='pupitre-cornemuse')throw Error('ce n’est pas un fichier du pupitre');
-  const l=Object.entries(o.fichiers).filter(([p,d])=>/^[a-z0-9-]+\/(air\.json|reference\.wav|partition\.pdf|partition\.musicxml|prises\/[A-Za-z0-9_-]+\.(json|wav))$/.test(p)&&String(d).startsWith('data:')),ex=await FS.liste();
+  const l=Object.entries(o.fichiers).filter(([p,d])=>/^[a-z0-9-]+\/(air\.json|reference\.wav|partition\.pdf|partition\.musicxml|prises\/[A-Za-z0-9_-]+\.(json|wav))$|^eleves\/[a-z0-9-]+\/[a-z0-9-]+__[A-Za-z0-9_-]+\.(json|wav)$/.test(p)&&String(d).startsWith('data:')),ex=await FS.liste();
   if(l.some(([p])=>ex.includes(p))&&!confirm('Certains éléments existent déjà. Les remplacer ?'))return;
   for(const[p,d]of l){const bin=atob(d.split(',')[1]);await FS.ecrire(p,new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:p.endsWith('wav')?'audio/wav':p.endsWith('pdf')?'application/pdf':p.endsWith('xml')?'application/xml':'application/json'}))}
   dire('Import terminé.');accueil()}catch(e){dire('Import impossible : '+e.message)}}
+
+/* ===== SOUFFLE : écran ===== */
+const NC11={fr:['La♭ grave','Si♭ grave','Do','Ré♭','Ré','Mi♭','Fa','Sol♭','Sol','La♭ aigu','Si♭ aigu'],en:['Low G','Low A','B','C♮','C','D','E','F♮','F','High G','High A']};
+let souf=null;const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),sg=(v,d=0)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d).replace('.',','),cts=v=>`${sg(Math.round(v))} cents`;
+const prisesSouffle=async()=>(await db('divers','readonly',s=>s.getAll(IDBKeyRange.bound('souffle:','souffle;')))).sort((a,b)=>b.date.localeCompare(a.date));
+function quitterSouffle(){if(souf?.url)URL.revokeObjectURL(souf.url);souf=null}
+async function pageSouffle(){
+  stop();cur=null;const garde=souf||{};souf=garde;const g=reg.gamme;scrollTo(0,0);
+  app.innerHTML=`<button id="ret">← Accueil</button><h2>Régularité du souffle</h2><p class="doux">À la cornemuse. Jouez votre morceau en entier : l’app mesure la hauteur du chanter à chaque instant et cherche d’où viennent les écarts.</p>
+  <section class="carte"><h3>Votre morceau</h3><label class="champ"><span>Titre</span><input type="text" id="sT" maxlength="80" value="${esc(garde.titre||'')}" autocomplete="off"></label>${blocMicro('mS','Enregistrer le morceau')}
+  <p class="doux">Posez le téléphone à un ou deux mètres, côté chanter, dans une pièce calme. Accordez les bourdons, puis jouez sans vous arrêter.</p><div class="ligne"><button id="iS">Importer un fichier audio</button><button id="exS">Voir un exemple</button></div></section>
+  <section class="carte"><details ${g?'':'open'}><summary><b>Gamme de référence</b> <span class="doux">${g?'du '+new Date(g.date).toLocaleDateString('fr-FR'):'(conseillée pour contrôler la main gauche)'}</span></summary>
+  <p>Jouez la gamme lentement, du La♭ grave au Si♭ aigu, <b>4 secondes par note</b>, avec la pression la plus égale possible. L’app saura alors distinguer un chanter mal accordé d’un souffle trop fort sur la main gauche.</p>${blocMicro('mG','Enregistrer la gamme')}<div class="ligne"><button id="iG">Importer une gamme</button>${g?'<button class="danger" id="xG">Effacer la gamme</button>':''}</div><p class="doux">À refaire si vous changez d’anche, de ruban ou de chanter.</p></details></section>
+  <div id="sR"></div><section class="carte" id="sH"></section>`;
+  $$('#mS .direct,#mG .direct').forEach(e=>e.style.display='none');
+  $('#ret').onclick=()=>enreg?dire('Arrêtez d’abord l’enregistrement.'):accueil();$('#sT').oninput=e=>garde.titre=e.target.value.trim();
+  const recu=b=>analyseSouffle(b,{titre:garde.titre||'Sans titre',nom:reg.nom,date:new Date().toISOString(),neuf:true}),aud='audio/*,video/mp4,video/webm,.m4a,.mp4';
+  brancherMicro('mS',recu);brancherMicro('mG',gammeRecue);$('#iS').onclick=()=>choisirFichier(aud,recu);$('#iG').onclick=()=>choisirFichier(aud,gammeRecue);$('#exS').onclick=exempleSouffle;
+  if($('#xG'))$('#xG').onclick=()=>{if(!confirm('Effacer la gamme de référence ?'))return;delete reg.gamme;garder();pageSouffle()};
+  if(garde.b)resultatSouffle();histoSouffle();
+}
+async function gammeRecue(blob){try{dire('Analyse de la gamme…');const x=await decoder(blob),r=souffleAnalyse(await spectres(x),x);if(r.erreur)throw Error(r.erreur);const G=gammeDe(r),n=Object.keys(G.h).length;
+    if(r.practice>.8)throw Error('le son ressemble à celui du practice, il faut la cornemuse');if(n<7||G.h[1]==null)throw Error(`${n} note${n>1?'s':''} tenue${n>1?'s':''} reconnue${n>1?'s':''} seulement, tenez chaque note 4 secondes`);
+    if(G.instable.length&&!confirm(`Ces notes ne sont pas assez stables pour servir de repère : ${G.instable.map(k=>NC11[reg.lang][k]).join(', ')}. Garder quand même cette gamme ?`))return;
+    reg.gamme={h:G.h,la:G.la,date:new Date().toISOString()};garder();if(souf?.x)souf.b=souffleBilan(souf.r,souf.B,souf.info.ex?souf.g:reg.gamme);if(souf)await pageSouffle();dire('Gamme de référence enregistrée.')}catch(e){dire('Gamme non retenue : '+e.message+'.')}}
+async function analyseSouffle(blob,info,g=reg.gamme){const s=souf,z=$('#sR');if(!s)return;stop();z.innerHTML='<section class="carte"><p id="sP">Lecture du fichier…</p></section>';z.scrollIntoView({behavior:'smooth'});
+  try{const x=await decoder(blob),p=v=>{const e=$('#sP');if(e)e.textContent=`Analyse du morceau : ${Math.round(v*100)} %`};
+    // l'enregistrement est gardé avant l'analyse : rien n'est perdu en cas de problème
+    const w=info.neuf?wav(x):blob;if(info.neuf&&!info.ex){navigator.storage?.persist?.().catch(()=>{});try{await db('divers','readwrite',t=>t.put({...info,neuf:undefined,wav:w},'souffle:'+info.date))}catch(e){dire('Enregistrement non gardé : la mémoire du navigateur est peut-être pleine.')}}
+    const tr=await spectres(x,p);p(.75);await new Promise(o=>setTimeout(o));const r=souffleAnalyse(tr,x);if(r.erreur)throw Error('aucun son');const B=await bourdons(x,r.la,v=>p(.8+v*.2)),b=souffleBilan(r,B,g);if(souf!==s||!z.isConnected)return;
+    if(b.erreur||b.ecart>20)throw Error(b.erreur||'le chanter n’est pas reconnu');
+    if(s.url)URL.revokeObjectURL(s.url);Object.assign(s,{x,r,B,b,g,info,url:URL.createObjectURL(w)});
+    if(!info.ex)await db('divers','readwrite',t=>t.put({...info,neuf:undefined,wav:w,score:b.score,ecart:b.ecart,duree:b.t1-b.t0,causes:b.causes.filter(c=>c.grave).map(c=>c.id)},'souffle:'+info.date)).catch(()=>{});
+    resultatSouffle();histoSouffle()}catch(e){if(z.isConnected)z.innerHTML=`<section class="carte"><p class="avert">Analyse impossible : ${esc(e.message)}. Vérifiez que le chanter s’entend bien et que le morceau dure au moins une dizaine de secondes.</p></section>`;histoSouffle()}}
+function diagSouffle(b){const c=Object.fromEntries(b.causes.map(c=>[c.id,c])),n=v=>Math.abs(v).toFixed(0),q=v=>v>0?'monte':'baisse',D=[];
+  D.push({g:c.vague.grave,p:c.vague.v*.8,t:'Coordination du souffle et du coude',ok:'pas de vague répétée',x:`${c.vague.nb} creux dans le morceau${c.vague.periode?`, ${c.vague.regulier?'':'en moyenne '}toutes les ${c.vague.periode.toFixed(0)} s`:''}, avec environ ${n(c.vague.v)} cents entre le creux et la bosse. C’est en général le passage de la bouche au bras, et inversement.`,
+    a:'Commencez à presser du coude avant la fin du souffle, et relâchez-le en même temps que l’air entre. Tenez un Si♭ grave une minute, enregistrez-vous et cherchez à aplatir la courbe, puis reprenez le morceau lentement.'});
+  const m=c.gauche;D.push({g:m.grave,p:Math.max(Math.abs(m.v),Math.abs(m.bourdon)),sur:m.calibre||Math.abs(m.bourdon)>=3,t:m.v>0||m.bourdon>0?'Main gauche trop haute (à partir du Fa)':'Main gauche trop basse (à partir du Fa)',ok:m.su?(m.calibre?'pas d’écart avec la gamme de référence':'pas d’écart net entre les deux mains'):'trop peu de notes pour comparer les deux mains',
+    x:m.calibre?`Par rapport à votre gamme de référence, la main gauche est ${n(m.v)} cents plus ${m.v>0?'haute':'basse'} que la main droite. ${m.v>0?'Vous soufflez plus fort sur ces notes.':'La pression baisse sur ces notes.'}`:`Les notes de la main gauche sont ${n(m.v)} cents plus ${m.v>0?'hautes':'basses'} que la gamme juste. ${Math.abs(m.bourdon)>=3?`Les bourdons ${m.bourdon>0?'montent':'baissent'} aussi, de ${n(m.bourdon)} cents : la pression change bien.`:'Cela peut venir du souffle, ou de l’accord du chanter. Enregistrez une gamme de référence pour le savoir.'}`,
+    a:m.v>0||m.bourdon>0?'Alternez Mi♭ et Fa en notes longues, sans rien changer au bras au moment du passage. Les notes aiguës demandent la même pression que les graves.':'Alternez Mi♭ et Fa en notes longues et gardez l’appui du bras quand la main gauche joue.'});
+  const v=c.vitesse,d=c.derive;D.push({g:v.grave,p:Math.abs(v.v)*1.2,t:'Pression liée à la rapidité',ok:d.grave&&d.rapide?'à confirmer, voir la dérive':v.su?'la hauteur ne change pas avec la rapidité':'le débit de notes est trop égal pour en juger',x:`Le son ${q(v.v)} de ${n(v.v)} cents dans les passages rapides, par rapport aux passages lents.`,a:'Jouez le passage rapide à 70 % du tempo en gardant le bras immobile, puis remontez par paliers. Les doigts accélèrent, la pression ne change pas.'});
+  D.push({g:d.grave,p:Math.abs(d.v)*.7,t:'Dérive au fil du morceau',ok:'même hauteur au début et à la fin',x:`Le son ${q(d.v)} de ${n(d.v)} cents entre le premier et le dernier tiers.${d.rapide?` La fin est aussi ${d.rapide>0?'plus rapide':'plus lente'} que le début : la rapidité peut en être la cause.`:''}`,a:d.v>0?'L’instrument qui chauffe peut suffire à l’expliquer. Refaites l’essai après 15 minutes de jeu : si la hausse reste, la pression augmente.':'Souvent un signe de fatigue : la pression baisse. Travaillez la durée, en enchaînant le morceau deux fois.'});
+  return D.sort((a,b)=>b.p-a.p)}
+function resultatSouffle(){const s=souf,b=s.b,z=$('#sR'),D=diagSouffle(b),K=D.filter(d=>d.g),N=NC11[reg.lang],Zs=b.zones.slice(0,8);
+  z.innerHTML=`<section class="carte"><h3>${esc(s.info.titre)}${s.info.ex?'':', '+new Date(s.info.date).toLocaleDateString('fr-FR')}</h3>${s.r.practice>.8?'<p class="avert">Le son ressemble à celui du practice. Ce module est prévu pour la cornemuse : les résultats ne sont peut-être pas justes.</p>':''}
+  <div class="scores"><div style="--c:var(--accent)"><b>${b.score} %</b>du temps stable, à 5 cents près</div><div style="--c:var(--trait)"><b>±${b.ecart.toFixed(0)}</b>cents d’écart moyen</div><div style="--c:var(--trait)"><b>${b.zones.length}</b>passage${b.zones.length>1?'s':''} à régler</div></div>
+  <h3>${K.length?'À travailler en priorité':'Aucun défaut répété'}</h3>${K.length?`<ol class="causes">${K.map(d=>`<li><b>${d.t}</b>${d.sur===false?' <span class="doux">(à confirmer)</span>':''}<br>${d.x}<br><span class="doux"><b>Exercice.</b> ${d.a}</span></li>`).join('')}</ol>`:'<p>Les écarts, s’il y en a, sont isolés : voyez les passages à régler plus bas.</p>'}
+  ${D.some(d=>!d.g)?`<p class="doux">${D.filter(d=>!d.g).map(d=>({'Coordination du souffle et du coude':'Souffle et coude','Pression liée à la rapidité':'Rapidité','Dérive au fil du morceau':'Dérive'}[d.t]||'Main gauche')+' : '+d.ok).join('. ')}.</p>`:''}</section>
+  <section class="carte"><h3>Le morceau complet</h3><div id="sV"></div><div class="barre libre ligne"><button class="p" id="sE">Écouter</button><label><input type="checkbox" id="suivre" checked> Défilement</label><button id="peS">⛶ Plein écran</button><span class="doux" id="sL" aria-live="off">Touchez la courbe pour écouter à partir de cet endroit.</span></div><div class="cadre" id="sCad"><div class="ech" aria-hidden="true"></div><div class="rouleau" id="sB" tabindex="0"></div></div>
+  <p class="doux"><i class="pt" style="background:var(--haut)"></i> trop haut : pression trop forte. <i class="pt" style="background:var(--bas)"></i> trop bas : pression trop faible. Bande verte : ±5 cents. 100 cents font un demi-ton. ${s.g?'Chaque note est comparée à votre gamme de référence.':'Chaque note est comparée à sa propre hauteur habituelle dans le morceau.'}${b.lien>.45?' Les bourdons suivent les mêmes variations, ce qui confirme que la pression en est la cause.':''}</p></section>
+  <section class="carte"><h3>Passages à régler</h3>${Zs.length?`<ul class="erreurs">${Zs.map((q,i)=>`<li data-z="${i}"><span class="tag" style="background:var(--${q.v>0?'haut':'bas'})">${q.v>0?'▲':'▼'}</span><span><b>${mmss(q.a)}, ${cts(q.v)}</b> sur ${N[q.n]??'une note'}<br><span class="doux">Pression trop ${q.v>0?'forte':'faible'} pendant ${(q.b-q.a).toFixed(1).replace('.',',')} s${q.passage?', au passage à la main gauche':q.gauche?', sur la main gauche':''}${q.vite?', dans un passage rapide':''}.</span></span><button class="ec">Écouter</button></li>`).join('')}</ul>${b.zones.length>8?`<p class="doux">Les 8 plus importants sur ${b.zones.length}.</p>`:''}`:'<p>Aucun passage ne s’écarte de plus de 8 cents.</p>'}</section>
+  <section class="carte"><details><summary><b>Hauteur de chaque note</b></summary><div class="defil"><table><tr><th>Note</th><th>Hauteur</th><th>Écart à la gamme juste</th><th>Variation</th>${b.notes.some(n=>n.g!=null)?'<th>Écart à votre gamme</th>':''}</tr>${b.notes.map(n=>`<tr><td>${N[n.k]}</td><td>${n.hz.toFixed(1).replace('.',',')} Hz</td><td>${n.k===1?'repère':cts(n.c-CORN[n.k].c-(b.H[1]??0))}</td><td>±${n.var.toFixed(0)} cents</td>${b.notes.some(n=>n.g!=null)?`<td>${n.g==null?'–':cts(n.g)}</td>`:''}</tr>`).join('')}</table></div><p class="doux">La gamme juste est calculée depuis votre Si♭ grave.</p></details></section>`;
+  courbeSouffle();const ec=$('#sE');$('#peS').onclick=()=>ouvrirPlein([ec.parentNode],$('#sCad'),()=>{});ec.onclick=()=>bascule(ec,()=>jouer(s.url,b.t0,b.t1+.3,{cur:s.curseur}));
+  $$('[data-z]',z).forEach(l=>$('.ec',l).onclick=e=>{const q=Zs[l.dataset.z];$$('.sel',z).forEach(o=>o.classList.remove('sel'));l.classList.add('sel');bascule(e.currentTarget,()=>jouer(s.url,Math.max(0,q.a-1.5),q.b+1,{cur:s.curseur}))});
+}
+function courbeSouffle(){const s=souf,b=s.b,V=$('#sB'),PX=70,X0=62,M=Math.max(15,Math.min(40,Math.ceil(quant(b.E.filter(v=>v!=null).map(Math.abs),.99)/5)*5+5)),HC=150,Y=v=>12+(M-Math.max(-M,Math.min(M,v)))*(HC-24)/(2*M),X=t=>X0+(t-b.t0)*PX,W=X(b.t1)+40;
+  const trace=(fx,fy,f)=>{let d='',l=false;b.T.forEach((t,i)=>{const e=b.E[i];if(e==null||!f(e)){l=false;return}d+=(l?'L':'M')+fx(t).toFixed(1)+' '+fy(e).toFixed(1);l=true});return d};
+  const courbes=(fx,fy,w)=>`<path d="${trace(fx,fy,()=>true)}" fill="none" stroke="#4c5a56" stroke-width="${w}"/><path d="${trace(fx,fy,e=>e>5)}" fill="none" stroke="var(--haut)" stroke-width="${w*1.9}" stroke-linecap="round"/><path d="${trace(fx,fy,e=>e<-5)}" fill="none" stroke="var(--bas)" stroke-width="${w*1.9}" stroke-linecap="round"/>`;
+  // portée : écriture en Si♭ de l'app, notes placées selon le temps
+  const yn=n=>HC+104-n*5,G=b.seq.filter(n=>n.t1-n.t0>.09),a=b.seq.some(n=>n.k===3&&n.t1-n.t0>.15)&&!(b.H[4]!=null)?(b.H[7]!=null&&b.H[8]==null?5:4):3;let p='';
+  for(const n of G){const d=CORN[n.k].n,x=X(n.t0)+7,y=yn(d),c=n.e==null||Math.abs(n.e)<=5?'var(--encre)':n.e>0?'var(--haut)':'var(--bas)';if(d<=2)p+=`<path d="M${x-9} ${HC+94}h18${d===0?`M${x-9} ${HC+104}h18`:''}" stroke="#8a9894"/>`;
+    p+=`<path d="M${x} ${y}H${Math.max(x+2,X(n.t1)-3).toFixed(1)}" stroke="${c}" stroke-width="3" opacity=".3"/><ellipse cx="${x.toFixed(1)}" cy="${y}" rx="5.4" ry="4.2" fill="${c}"/><path d="M${(x+4.8).toFixed(1)} ${y}v-27" stroke="${c}" stroke-width="1.3"/>`}
+  let gr='';for(let t=Math.ceil(b.t0/5)*5;t<b.t1;t+=5)gr+=`<path d="M${X(t)} 8V${HC-8}" stroke="var(--trait)"/><text x="${X(t)+3}" y="${HC+8}" font-size="11.5" fill="var(--doux)">${mmss(t)}</text>`;
+  let li='';for(let l=0;l<5;l++)li+=`<path d="M4 ${HC+84-l*10}H${W-4}" stroke="#b9c4c0"/>`;
+  V.innerHTML=`<svg width="${W}" height="${HC+122}" viewBox="0 0 ${W} ${HC+122}" role="img" aria-label="Écart de hauteur au fil du morceau, et notes jouées"><rect x="0" y="${Y(5)}" width="${W}" height="${Y(-5)-Y(5)}" fill="#dcefe4"/>${gr}<path d="M0 ${Y(0)}H${W}" stroke="#8fae9f"/>${courbes(X,Y,2)}${li}<text x="6" y="${HC+79}" font-size="50" font-family="'Noto Music','Segoe UI Symbol','Apple Symbols','Bravura',serif">\u{1D11E}</text>${[[34,64],[41,49],[48,69],[55,54],[62,74]].slice(0,a).map(([u,v])=>`<path d="M${u} ${HC+v-15}v19c8-5 8-12 4-12q-2.5 0-4 3" fill="none" stroke="var(--encre)" stroke-width="1.5"/>`).join('')}${p}<path id="sC" d="M0 6V${HC+110}" stroke="#e0a100" stroke-width="3" style="display:none"/></svg>`;
+  $('.ech').innerHTML=[10,0,-10].filter(v=>Math.abs(v)<M).map(v=>`<span style="top:${Y(v)}px">${sg(v)||'0'}</span>`).join('');
+  // vue d'ensemble : tout le morceau d'un coup d'œil
+  const O=$('#sV'),L=Math.max(280,O.clientWidth||600),HO=84,ox=t=>4+(t-b.t0)/(b.t1-b.t0)*(L-8),oy=v=>6+(M-Math.max(-M,Math.min(M,v)))*(HO-26)/(2*M),pas=[10,15,30,60,120].find(q=>(b.t1-b.t0)/q<L/55)||300;let ot='';for(let t=Math.ceil(b.t0/pas)*pas;t<b.t1-pas*.25;t+=pas)ot+=`<text x="${ox(t)}" y="${HO-4}" font-size="11.5" fill="var(--doux)">${mmss(t)}</text>`;
+  O.innerHTML=`<svg width="${L}" height="${HO}" viewBox="0 0 ${L} ${HO}" role="img" aria-label="Vue d’ensemble du morceau" style="display:block;cursor:pointer;max-width:100%"><rect x="0" y="${oy(5)}" width="${L}" height="${oy(-5)-oy(5)}" fill="#dcefe4"/>${courbes(ox,oy,1.1)}<rect id="sF" y="1" height="${HO-19}" rx="3" fill="#14533f14" stroke="var(--accent)" stroke-width="1.5"/>${ot}</svg>`;
+  const fen=()=>{const f=$('#sF');if(!f)return;const t=b.t0+(V.scrollLeft-X0)/PX,u=t+V.clientWidth/PX,x=Math.max(1,ox(Math.max(b.t0,t)));f.setAttribute('x',x);f.setAttribute('width',Math.max(6,Math.min(L-1,ox(Math.min(b.t1,u)))-x))};V.onscroll=fen;fen();
+  $('svg',O).onclick=e=>{const r=O.getBoundingClientRect(),t=b.t0+(e.clientX-r.left-4)/(L-8)*(b.t1-b.t0);V.scrollTo({left:X(t)-V.clientWidth/2,behavior:'smooth'})};
+  const lire=t=>{const i=Math.round((t-b.T[0])*10),e=b.E[i],n=b.seq.find(n=>n.t1>t&&n.t0<=t);$('#sL').textContent=`${mmss(Math.max(0,t))}${n?', '+NC11[reg.lang][n.k]:''}${e==null?'':' : '+cts(e)}`},tps=e=>b.t0+(e.clientX-V.getBoundingClientRect().left+V.scrollLeft-X0)/PX;
+  V.onpointermove=e=>{if(e.pointerType==='mouse'&&!lecture)lire(tps(e))};V.onclick=e=>{const t=Math.max(b.t0,Math.min(b.t1-.2,tps(e)));stop();const c=$('#sE');bascule(c,()=>jouer(s.url,t,b.t1+.3,{cur:s.curseur}))};
+  let gR=-1e9,vu=0;for(const e of['wheel','touchmove'])V.addEventListener(e,()=>gR=performance.now(),{passive:true});
+  s.curseur=t=>{const c=$('#sC');if(!c)return;c.style.display='';c.setAttribute('transform',`translate(${X(t)} 0)`);const n=performance.now();if(n-vu>120){vu=n;lire(t)}if($('#suivre')?.checked&&n-gR>2500)V.scrollLeft=X(t)-V.clientWidth*.35};
+  $("#sC").classList.add("curseur");
+}
+async function histoSouffle(){const h=$('#sH');if(!h)return;let L=[];try{L=await prisesSouffle()}catch(e){}if(!h.isConnected)return;const NOM={vague:'souffle et coude',gauche:'main gauche',vitesse:'rapidité',derive:'dérive'};
+  h.innerHTML=`<h3>Vos enregistrements</h3>${L.length?`<div class="defil"><table class="prises"><tr><th>Morceau</th><th>Date</th><th>Stable</th><th>Écart</th><th>À travailler</th><th></th></tr>${L.map((p,i)=>`<tr><td>${esc(p.titre)}</td><td>${new Date(p.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'})}</td><td data-l="Stable">${p.score==null?'–':p.score+' %'}</td><td data-l="Écart">${p.ecart==null?'–':'±'+p.ecart.toFixed(0)}</td><td data-l="À travailler">${(p.causes||[]).map(c=>NOM[c]).join(', ')||'–'}</td><td><div class="ligne"><button data-o="${i}">Ouvrir</button><button class="danger" data-s="${i}">Supprimer</button></div></td></tr>`).join('')}</table></div><p class="doux">Gardés sur cet appareil seulement, ils ne sont pas envoyés au professeur.</p>`:'<p class="doux">Aucun enregistrement pour l’instant.</p>'}`;
+  $$('[data-o]',h).forEach(b=>b.onclick=()=>{if(enreg)return dire('Arrêtez d’abord l’enregistrement.');const p=L[b.dataset.o];analyseSouffle(p.wav,{titre:p.titre,nom:p.nom,date:p.date})});
+  $$('[data-s]',h).forEach(b=>b.onclick=async()=>{const p=L[b.dataset.s];if(!confirm(`Supprimer « ${p.titre} » ?`))return;await db('divers','readwrite',s=>s.delete('souffle:'+p.date));histoSouffle()});
+}
+// exemple : main gauche trop haute, vagues de souffle au milieu, passage rapide trop poussé
+async function exempleSouffle(){if(enreg)return;const A=[1,2,4,5,6,8,6,5,4,2,1,0,1,4,6,10,9,8,6,4],Q=[];let t=0;for(let i=0;t<60;i++){const v=t>42?.62:1,d=(i%4===3?560:i%4?290:430)*v;Q.push([A[i%20],d]);t+=d/1000}let p=0;
+  $('#sR').innerHTML='<section class="carte"><p>Préparation de l’exemple…</p></section>';await new Promise(o=>setTimeout(o,30));
+  const x=synthCorn(Q,(t,k)=>{const c=(k>=6?7:0)+(t>18&&t<40?9*Math.sin(2*Math.PI*(t-18)/3.6):0)+(t>43?6:0);p+=(c-p)*.0008;return p});
+  analyseSouffle(wav(x),{titre:'Exemple (son de synthèse)',date:new Date().toISOString(),neuf:true,ex:true},{h:Object.fromEntries(CORN.map((d,k)=>[k,d.c]))})}
 
 /* ===== PARTITION MusicXML ===== */
 async function texteXml(f){
@@ -867,12 +1161,12 @@ const EX_ELEVE=[[1,560],[7,28],[2,560],[2,560],[7,28],[3,280],[7,28],[4,290],[0,
 async function exemple(){try{await ecrireJson('exemple/air.json',{titre:'Exemple : exercice de démonstration',genre:'Sons de synthèse, prise d’élève avec erreurs volontaires',seuil:SEUIL});await FS.ecrire('exemple/reference.wav',wav(synthese(EX_REF)));
   await ouvrir('exemple');await prise(wav(synthese(EX_ELEVE,232)),{membre:'Élève exemple',date:new Date().toISOString(),neuf:true})}catch(e){dire('Exemple indisponible : '+e.message)}}
 
-let larg0=innerWidth;addEventListener('resize',()=>{if(innerWidth===larg0||(bandeau()&&$('#pR.bandeau'))||enreg||!cur?.ref)return;larg0=innerWidth;clearTimeout(window._rz);window._rz=setTimeout(()=>{stop();pageAir();cur.prise?.res&&resultat()},250)});
+let larg0=innerWidth;addEventListener('resize',()=>{if(plein){clearTimeout(window._rz);window._rz=setTimeout(()=>plein?.dessin(),200);return}if(souf?.b&&!enreg&&innerWidth!==larg0){larg0=innerWidth;stop();courbeSouffle();return}if(innerWidth===larg0||(bandeau()&&$('#pR.bandeau'))||enreg||!cur?.ref)return;larg0=innerWidth;clearTimeout(window._rz);window._rz=setTimeout(()=>{stop();pageAir();cur.prise?.res&&resultat()},250)});
 addEventListener('beforeunload',e=>{if(enreg||cur?.prise?.info.neuf)e.preventDefault()});
 addEventListener('hashchange',()=>{if(lienDrive(location.hash))location.reload()});
 (async()=>{majRole();const L=lienDrive(location.hash);let D=L;try{if(L)localStorage.setItem('pupitre-drive',JSON.stringify(L));else D=JSON.parse(localStorage.getItem('pupitre-drive')||'null')}catch(e){}
-  if(!L&&peutDossier)try{const h=await db('divers','readonly',s=>s.get('dossier'));if(h){if(await h.queryPermission({mode:'readwrite'})==='granted')FS=Dossier(h);else attenteDossier=h}}catch(e){}
-  if(D&&FS===Local&&!attenteDossier)FS=Drive(D);accueil()})();
+  if(!L&&peutDossier)try{const h=await db('divers','readonly',s=>s.get('dossier'));if(h){if(await h.queryPermission({mode:'readwrite'})==='granted')FS=await ouvrirDossier(h);else attenteDossier=h}}catch(e){}
+  if(D&&FS===Local&&!attenteDossier){FS=Drive(D);adresseIos(D)}accueil()})();
 </script>
 </body>
 </html>
