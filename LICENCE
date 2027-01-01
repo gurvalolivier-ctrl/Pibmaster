@@ -1,4 +1,4 @@
-Pibmaster
+Kavandad
 © 2027 Bagad Naoned. Tous droits réservés.
 
 Ce code est visible publiquement pour que l'application puisse fonctionner en
@@ -6,7 +6,7 @@ ligne. Il n'est pas sous licence libre.
 
 Sans accord écrit préalable du Bagad Naoned, il est interdit de copier, de
 modifier, de redistribuer ou de publier tout ou partie de cette application
-(code, textes, interface, icônes), sauf dans les cas prévus par la loi et par
+(code, textes, interface), sauf dans les cas prévus par la loi et par
 les conditions d'utilisation de GitHub.
 
 Les membres du pupitre invités par le référent peuvent utiliser l'application
@@ -15,3 +15,11 @@ pour leur pratique.
 Exception : le fichier lecteur-pdf.js contient PDF.js, de Mozilla, distribué
 sous licence Apache 2.0. Il reste soumis à sa propre licence, indiquée dans ce
 fichier : https://www.apache.org/licenses/LICENSE-2.0
+
+Exception : les icônes (fichiers icone-*.png) reprennent le logo du Bagad de
+Nantes (2022), publié par Beingamedia sur Wikimedia Commons sous licence
+Creative Commons Attribution - Partage dans les mêmes conditions 4.0. Il a été
+modifié : recadré, et son texte remplacé par le nom de l'application.
+Les icônes restent sous cette même licence.
+Source : https://commons.wikimedia.org/wiki/File:Logo_FN_1_500px.png
+Licence : https://creativecommons.org/licenses/by-sa/4.0/deed.fr

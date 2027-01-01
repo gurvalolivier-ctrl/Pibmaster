@@ -1,4 +1,4 @@
-// Pibmaster hors connexion : on prend toujours la version en ligne si elle répond, sinon la dernière copie.
+// Kavandad hors connexion : on prend toujours la version en ligne si elle répond, sinon la dernière copie.
 const CACHE = 'pibmaster-1';
 const FICHIERS = ['./', 'manifest.json', 'icone-192.png', 'icone-512.png'];
 

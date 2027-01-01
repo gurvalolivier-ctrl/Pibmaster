@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Pibmaster",
-  "short_name": "Pibmaster",
-  "description": "Travailler les partitions au practice et la régularité du souffle à la cornemuse",
+  "name": "Kavandad",
+  "short_name": "Kavandad",
+  "description": "Travailler les partitions du Bagad de Nantes, à la cornemuse et à la bombarde",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
