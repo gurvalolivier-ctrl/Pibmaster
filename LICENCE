@@ -16,10 +16,11 @@ Exception : le fichier lecteur-pdf.js contient PDF.js, de Mozilla, distribué
 sous licence Apache 2.0. Il reste soumis à sa propre licence, indiquée dans ce
 fichier : https://www.apache.org/licenses/LICENSE-2.0
 
-Exception : les icônes (fichiers icone-*.png) reprennent le logo du Bagad de
+Exception : les icônes (fichiers icone-*.png) et
+l'emblème du bandeau (dans index.html) reprennent le logo du Bagad de
 Nantes (2022), publié par Beingamedia sur Wikimedia Commons sous licence
 Creative Commons Attribution - Partage dans les mêmes conditions 4.0. Il a été
-modifié : recadré, et son texte remplacé par le nom de l'application.
-Les icônes restent sous cette même licence.
+modifié : recadré, et son texte retiré.
+Ces images restent sous cette même licence.
 Source : https://commons.wikimedia.org/wiki/File:Logo_FN_1_500px.png
 Licence : https://creativecommons.org/licenses/by-sa/4.0/deed.fr
